@@ -1,11 +1,16 @@
 package com.unhooked.app.data.settings
 
 import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
+import com.unhooked.app.domain.time.Countdown
+import com.unhooked.app.domain.time.TickStamp
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -14,8 +19,11 @@ import javax.inject.Singleton
 data class AppSettings(
     val onboardingDone: Boolean = false,
     val adultFilterEnabled: Boolean = false,
-    /** Trusted time when the 24h filter turn-off countdown ends, or null if no countdown is running. */
-    val adultFilterDisableAt: Long? = null,
+    /**
+     * The 24h adult-filter turn-off delay, or null if none is running. Stored as a countdown
+     * rather than an end time so changing the clock can't skip it (docs/DECISIONS.md D4).
+     */
+    val filterTurnOff: Countdown? = null,
     /** Trusted time when the current emergency-exit pause ends, or null. */
     val exitPauseUntilTrusted: Long? = null,
     /** Last trusted time persisted, used to account for time the phone was off. */
@@ -30,11 +38,13 @@ class SettingsRepository @Inject constructor(
         AppSettings(
             onboardingDone = prefs[Keys.ONBOARDING_DONE] ?: false,
             adultFilterEnabled = prefs[Keys.ADULT_FILTER_ENABLED] ?: false,
-            adultFilterDisableAt = prefs[Keys.ADULT_FILTER_DISABLE_AT],
+            filterTurnOff = prefs.readFilterTurnOff(),
             exitPauseUntilTrusted = prefs[Keys.EXIT_PAUSE_UNTIL_TRUSTED],
             lastTrustedSave = prefs[Keys.LAST_TRUSTED_SAVE],
         )
     }
+
+    suspend fun current(): AppSettings = settings.first()
 
     suspend fun setOnboardingDone(done: Boolean) {
         dataStore.edit { it[Keys.ONBOARDING_DONE] = done }
@@ -44,10 +54,17 @@ class SettingsRepository @Inject constructor(
         dataStore.edit { it[Keys.ADULT_FILTER_ENABLED] = enabled }
     }
 
-    suspend fun setAdultFilterDisableAt(trustedMillis: Long?) {
+    /** Starts, advances (pass the advanced countdown) or cancels (pass null) the 24h turn-off delay. */
+    suspend fun setFilterTurnOff(countdown: Countdown?) {
         dataStore.edit { prefs ->
-            if (trustedMillis == null) prefs.remove(Keys.ADULT_FILTER_DISABLE_AT)
-            else prefs[Keys.ADULT_FILTER_DISABLE_AT] = trustedMillis
+            if (countdown == null) {
+                prefs.remove(Keys.TURN_OFF_REMAINING)
+                prefs.remove(Keys.TURN_OFF_TRUSTED)
+                prefs.remove(Keys.TURN_OFF_ELAPSED)
+                prefs.remove(Keys.TURN_OFF_BOOT)
+            } else {
+                prefs.writeFilterTurnOff(countdown)
+            }
         }
     }
 
@@ -62,10 +79,32 @@ class SettingsRepository @Inject constructor(
         dataStore.edit { it[Keys.LAST_TRUSTED_SAVE] = trustedMillis }
     }
 
+    private fun Preferences.readFilterTurnOff(): Countdown? {
+        val remaining = this[Keys.TURN_OFF_REMAINING] ?: return null
+        return Countdown(
+            remainingMs = remaining,
+            lastTick = TickStamp(
+                trusted = this[Keys.TURN_OFF_TRUSTED] ?: return null,
+                elapsed = this[Keys.TURN_OFF_ELAPSED] ?: return null,
+                bootCount = this[Keys.TURN_OFF_BOOT] ?: return null,
+            ),
+        )
+    }
+
+    private fun MutablePreferences.writeFilterTurnOff(countdown: Countdown) {
+        this[Keys.TURN_OFF_REMAINING] = countdown.remainingMs
+        this[Keys.TURN_OFF_TRUSTED] = countdown.lastTick.trusted
+        this[Keys.TURN_OFF_ELAPSED] = countdown.lastTick.elapsed
+        this[Keys.TURN_OFF_BOOT] = countdown.lastTick.bootCount
+    }
+
     private object Keys {
         val ONBOARDING_DONE = booleanPreferencesKey("onboarding_done")
         val ADULT_FILTER_ENABLED = booleanPreferencesKey("adult_filter_enabled")
-        val ADULT_FILTER_DISABLE_AT = longPreferencesKey("adult_filter_disable_at")
+        val TURN_OFF_REMAINING = longPreferencesKey("filter_turn_off_remaining_ms")
+        val TURN_OFF_TRUSTED = longPreferencesKey("filter_turn_off_last_trusted")
+        val TURN_OFF_ELAPSED = longPreferencesKey("filter_turn_off_last_elapsed")
+        val TURN_OFF_BOOT = intPreferencesKey("filter_turn_off_last_boot")
         val EXIT_PAUSE_UNTIL_TRUSTED = longPreferencesKey("exit_pause_until_trusted")
         val LAST_TRUSTED_SAVE = longPreferencesKey("last_trusted_save")
     }

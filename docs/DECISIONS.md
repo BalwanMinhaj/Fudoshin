@@ -43,3 +43,13 @@ Comparing lengths isn't enough. Moving a 22:00–07:00 block to 08:00–18:00 ma
 - The guard phrases live in string resources, backed by Settings view IDs or activity class names where those are reliable, so other languages and phone brands still work.
 - The manifest declares **no `INTERNET` permission**, so anyone can verify that Unhooked makes no network calls.
 - Material 3 Expressive APIs that are still experimental are opted into in one place (the Gradle compiler options).
+
+### Data model refinements (spec §7.6, §8)
+
+- **Countdowns** (rule locks, cold turkey, and the 24h filter turn-off delay) store the time remaining plus a tick stamp: trusted time, `elapsedRealtime`, and the boot count (`Settings.Global.BOOT_COUNT`).
+  - Within one boot they count down by `elapsedRealtime`, even across process restarts, so clock changes have no effect.
+  - After a reboot they subtract the trusted-time gap, clamped to 0…60 days, as the spec says.
+- **The adult filter's turn-off delay** is stored as one of these countdowns, not as a `disableAt` timestamp. Moving the clock forward therefore can't skip it, even though date & time settings aren't guarded by the filter guard alone.
+- **Daily-limit usage is derived, not stored twice:** a rule's used time is the sum of `usage_app` across its target apps for the local day. `usage_day` keeps only the per-rule "5 minutes left" warning flag.
+- **Emergency exits:** logs dated in a later month also count against the current month. Moving the clock forward to get fresh exits and then back again doesn't refill them.
+- **Usage updates** are an update-then-insert inside a transaction. SQLite on Android 10 predates the `UPSERT` clause.

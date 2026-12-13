@@ -7,7 +7,13 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.room.Room
 import com.unhooked.app.data.db.AppInfoDao
+import com.unhooked.app.data.db.ColdTurkeyDao
+import com.unhooked.app.data.db.EmergencyExitDao
+import com.unhooked.app.data.db.RuleDao
 import com.unhooked.app.data.db.UnhookedDatabase
+import com.unhooked.app.data.db.UsageDao
+import com.unhooked.app.data.time.AndroidTimeSource
+import com.unhooked.app.domain.time.TrustedClock
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -29,6 +35,13 @@ object DataModule {
     fun provideDatabase(@ApplicationContext context: Context): UnhookedDatabase =
         Room.databaseBuilder(context, UnhookedDatabase::class.java, UnhookedDatabase.NAME).build()
 
+    @Provides fun provideAppInfoDao(db: UnhookedDatabase): AppInfoDao = db.appInfoDao()
+    @Provides fun provideRuleDao(db: UnhookedDatabase): RuleDao = db.ruleDao()
+    @Provides fun provideUsageDao(db: UnhookedDatabase): UsageDao = db.usageDao()
+    @Provides fun provideColdTurkeyDao(db: UnhookedDatabase): ColdTurkeyDao = db.coldTurkeyDao()
+    @Provides fun provideEmergencyExitDao(db: UnhookedDatabase): EmergencyExitDao = db.emergencyExitDao()
+
     @Provides
-    fun provideAppInfoDao(db: UnhookedDatabase): AppInfoDao = db.appInfoDao()
+    @Singleton
+    fun provideTrustedClock(source: AndroidTimeSource): TrustedClock = TrustedClock(source)
 }
