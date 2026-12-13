@@ -1,0 +1,119 @@
+package com.unhooked.app.ui.navigation
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewModelScope
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
+import com.unhooked.app.data.settings.SettingsRepository
+import com.unhooked.app.service.permissions.PermissionKind
+import com.unhooked.app.ui.filter.AdultFilterSetupScreen
+import com.unhooked.app.ui.onboarding.HowItWorksScreen
+import com.unhooked.app.ui.onboarding.OnboardingDoneScreen
+import com.unhooked.app.ui.onboarding.OnboardingStep
+import com.unhooked.app.ui.onboarding.OnboardingViewModel
+import com.unhooked.app.ui.onboarding.WelcomeScreen
+import com.unhooked.app.ui.permissions.DisclosureScreen
+import com.unhooked.app.ui.permissions.PermissionsScreen
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+/** Decides where the app opens: onboarding (resumed at the last step) or the tabs. */
+@HiltViewModel
+class RootViewModel @Inject constructor(settings: SettingsRepository) : ViewModel() {
+    private val _start = MutableStateFlow<Any?>(null)
+    val start: StateFlow<Any?> = _start.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            val current = settings.current()
+            _start.value = when {
+                current.onboardingDone -> MainRoute
+                current.onboardingStep >= OnboardingStep.PERMISSIONS.ordinal -> PermissionsRoute(fromOnboarding = true)
+                current.onboardingStep == OnboardingStep.HOW_IT_WORKS.ordinal -> HowItWorksRoute
+                else -> WelcomeRoute
+            }
+        }
+    }
+}
+
+@Composable
+fun UnhookedRoot(viewModel: RootViewModel = hiltViewModel()) {
+    val start by viewModel.start.collectAsStateWithLifecycle()
+    // Settings load in a few milliseconds; the window background shows until then.
+    start?.let { RootNavHost(startDestination = it) }
+}
+
+@Composable
+private fun RootNavHost(startDestination: Any) {
+    val nav = rememberNavController()
+    val onboarding: OnboardingViewModel = hiltViewModel()
+
+    NavHost(navController = nav, startDestination = startDestination) {
+        composable<WelcomeRoute> {
+            WelcomeScreen(onGetStarted = {
+                onboarding.reachedStep(OnboardingStep.HOW_IT_WORKS)
+                nav.navigate(HowItWorksRoute)
+            })
+        }
+        composable<HowItWorksRoute> {
+            HowItWorksScreen(
+                onBack = nav.backOrNull(),
+                onContinue = {
+                    onboarding.reachedStep(OnboardingStep.PERMISSIONS)
+                    nav.navigate(PermissionsRoute(fromOnboarding = true))
+                },
+            )
+        }
+        composable<PermissionsRoute> { entry ->
+            val route = entry.toRoute<PermissionsRoute>()
+            PermissionsScreen(
+                fromOnboarding = route.fromOnboarding,
+                onBack = nav.backOrNull(),
+                onOpen = { kind ->
+                    if (kind == PermissionKind.ADULT_FILTER) nav.navigate(AdultFilterRoute)
+                    else nav.navigate(DisclosureRoute(kind.name))
+                },
+                onContinue = { nav.navigate(OnboardingDoneRoute) },
+            )
+        }
+        composable<DisclosureRoute> { entry ->
+            val kind = PermissionKind.valueOf(entry.toRoute<DisclosureRoute>().kind)
+            DisclosureScreen(kind = kind, onBack = { nav.popBackStack() }, onFinished = { nav.popBackStack() })
+        }
+        composable<AdultFilterRoute> {
+            AdultFilterSetupScreen(onBack = { nav.popBackStack() }, onDone = { nav.popBackStack() })
+        }
+        composable<OnboardingDoneRoute> {
+            val allGranted by onboarding.allRequiredGranted.collectAsStateWithLifecycle()
+            OnboardingDoneScreen(
+                allRequiredGranted = allGranted,
+                onFinish = {
+                    onboarding.finish {
+                        nav.navigate(MainRoute) { popUpTo(nav.graph.id) { inclusive = true } }
+                    }
+                },
+            )
+        }
+        composable<MainRoute> {
+            MainShell(
+                onOpenPermissions = { nav.navigate(PermissionsRoute(fromOnboarding = false)) },
+                onOpenAdultFilter = { nav.navigate(AdultFilterRoute) },
+            )
+        }
+    }
+}
+
+/** A back action, or null on the first screen (where back leaves the app). */
+private fun NavHostController.backOrNull(): (() -> Unit)? =
+    if (previousBackStackEntry != null) ({ popBackStack() }) else null

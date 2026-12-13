@@ -2,10 +2,122 @@
 <resources>
     <string name="app_name">Unhooked</string>
 
+    <!-- Common -->
+    <string name="action_back">Back</string>
+    <string name="action_continue">Continue</string>
+    <string name="action_done">Done</string>
+
     <!-- Navigation -->
     <string name="tab_home">Home</string>
     <string name="tab_rules">Rules</string>
     <string name="tab_settings">Settings</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_welcome_title">Take back your time</string>
+    <string name="onboarding_welcome_body">Unhooked helps you use your phone on purpose. It\'s free, works offline, and keeps everything on your phone.</string>
+    <string name="onboarding_get_started">Get started</string>
+    <string name="onboarding_how_title">How it works</string>
+    <string name="onboarding_how_rules_title">Set rules</string>
+    <string name="onboarding_how_rules_body">Give apps a daily limit, block them at night, or allow them only at set times.</string>
+    <string name="onboarding_how_cold_turkey_title">Go cold turkey</string>
+    <string name="onboarding_how_cold_turkey_body">Block apps for hours or days. Once it starts, it can\'t be stopped.</string>
+    <string name="onboarding_how_protect_title">Stay protected</string>
+    <string name="onboarding_how_protect_body">An adult filter works in every browser. While protection is on, Unhooked can\'t be removed. You get 2 emergency exits a month.</string>
+    <string name="onboarding_done_title">You\'re all set</string>
+    <string name="onboarding_done_body">Start with one rule, or try a short cold turkey. You\'ve got this.</string>
+    <string name="onboarding_done_missing">Some protection is still off. You can finish setup anytime in Settings.</string>
+    <string name="onboarding_done_button">Go to Unhooked</string>
+
+    <!-- Permissions checklist -->
+    <string name="permissions_title">Set up protection</string>
+    <string name="permissions_title_settings">Permissions</string>
+    <string name="permissions_subtitle">Each permission is explained before you turn it on. Nothing leaves your phone.</string>
+    <string name="permissions_needed">Needed</string>
+    <string name="permissions_recommended">Recommended</string>
+    <string name="permissions_finish_later">You can finish this later in Settings.</string>
+    <string name="permission_status_on">On</string>
+    <string name="permission_status_off">Set up</string>
+    <string name="permission_status_on_description">%1$s is on</string>
+    <string name="permission_status_off_description">%1$s is off</string>
+
+    <string name="perm_accessibility_name">Accessibility</string>
+    <string name="perm_accessibility_short">See which app is open and block it</string>
+    <string name="perm_usage_name">Usage access</string>
+    <string name="perm_usage_short">Measure time spent in apps</string>
+    <string name="perm_admin_name">Device admin</string>
+    <string name="perm_admin_short">Stop uninstalling during protection</string>
+    <string name="perm_filter_name">Adult filter</string>
+    <string name="perm_filter_short">Block adult sites in every browser</string>
+    <string name="perm_notifications_name">Notifications</string>
+    <string name="perm_notifications_short">A heads-up before time runs out</string>
+    <string name="perm_battery_name">Battery</string>
+    <string name="perm_battery_short">Keep protection running</string>
+
+    <!-- Disclosures (spec §6: shown before every system prompt) -->
+    <string name="disclosure_uses_title">What Unhooked uses</string>
+    <string name="disclosure_why_title">Why</string>
+    <string name="disclosure_privacy_title">Your privacy</string>
+    <string name="disclosure_privacy_body">Everything stays on your phone. Unhooked has no internet access, no account and no analytics.</string>
+    <string name="disclosure_next_title">Next</string>
+    <string name="disclosure_agree">Agree &amp; continue</string>
+    <string name="disclosure_not_now">Not now</string>
+    <string name="disclosure_already_on">This is on. Thank you.</string>
+
+    <string name="disclosure_accessibility_title">Allow Unhooked to see which app is open</string>
+    <string name="disclosure_accessibility_uses">Unhooked uses Android\'s Accessibility service. It reads which app is on screen, and the text on Settings and browser screens.</string>
+    <string name="disclosure_accessibility_why">This is how Unhooked blocks apps when a limit is reached. It also stops its own protection from being turned off or uninstalled while it\'s active.</string>
+    <string name="disclosure_accessibility_next">On the next screen, turn on Unhooked.</string>
+    <string name="disclosure_restricted_title">Is the switch greyed out?</string>
+    <string name="disclosure_restricted_body">If Unhooked wasn\'t installed from the Play Store, Android may lock this setting. Open App info, tap ⋮ in the top corner, then \"Allow restricted settings\". Then try again.</string>
+    <string name="disclosure_open_app_info">Open App info</string>
+
+    <string name="disclosure_usage_title">Allow Unhooked to measure screen time</string>
+    <string name="disclosure_usage_uses">Unhooked uses Usage access to read how long each app has been open.</string>
+    <string name="disclosure_usage_why">This powers your daily limits and the Today card.</string>
+    <string name="disclosure_usage_next">On the next screen, find Unhooked and turn on \"Permit usage access\".</string>
+
+    <string name="disclosure_admin_title">Let Unhooked prevent uninstalling</string>
+    <string name="disclosure_admin_uses">Unhooked becomes a device admin. It uses no admin powers: it can\'t see your data, lock your phone or erase anything.</string>
+    <string name="disclosure_admin_why">While a cold turkey, a locked rule or the adult filter is on, Unhooked can\'t be uninstalled. When protection is off, you can remove it anytime.</string>
+    <string name="disclosure_admin_next">On the next screen, tap \"Activate\".</string>
+    <string name="device_admin_explanation">Unhooked uses this only to stop itself from being uninstalled while your protection is on. It uses no other admin powers.</string>
+    <string name="device_admin_description">Prevents uninstalling Unhooked while protection is on.</string>
+    <string name="device_admin_disable_warning">Unhooked\'s protection will stop working.</string>
+
+    <string name="disclosure_notifications_title">Allow notifications</string>
+    <string name="disclosure_notifications_uses">Unhooked shows notifications on this phone only.</string>
+    <string name="disclosure_notifications_why">You\'ll get a heads-up when 5 minutes are left, and a quiet notification while protection is on.</string>
+    <string name="disclosure_notifications_next">Android will ask you to allow notifications.</string>
+    <string name="disclosure_notifications_denied">Notifications are off. You can turn them on in Settings.</string>
+    <string name="disclosure_open_settings">Open settings</string>
+
+    <string name="disclosure_battery_title">Keep protection running</string>
+    <string name="disclosure_battery_uses">Unhooked asks Android not to pause it to save battery.</string>
+    <string name="disclosure_battery_why">Some phones stop apps in the background, and your limits would stop working. Unhooked uses very little battery.</string>
+    <string name="disclosure_battery_next">On the next screen, tap \"Allow\".</string>
+
+    <!-- Adult filter setup (spec §7.4) -->
+    <string name="filter_title">Turn on the adult filter</string>
+    <string name="filter_intro">Android has a built-in setting called Private DNS. Pointing it to CleanBrowsing\'s free Family filter blocks adult sites in every browser and app, and turns on SafeSearch for Google, Bing and YouTube.</string>
+    <string name="filter_speed_note">Android handles it, so your internet stays as fast as before. Unhooked doesn\'t see your browsing.</string>
+    <string name="filter_hostname_label">Hostname</string>
+    <string name="filter_copy">Copy hostname</string>
+    <string name="filter_copied">Hostname copied</string>
+    <string name="filter_open_settings">Open settings</string>
+    <string name="filter_steps_title">How to set it up</string>
+    <string name="filter_step_1">Tap \"Copy hostname\".</string>
+    <string name="filter_step_2">Tap \"Open settings\", then Private DNS. On some phones it\'s under Connections → More connection settings.</string>
+    <string name="filter_step_3">Choose \"Private DNS provider hostname\", paste, and tap Save.</string>
+    <string name="filter_step_4">Come back here. This page updates by itself.</string>
+    <string name="filter_status_on">Adult filter is on</string>
+    <string name="filter_status_off">Not set up yet</string>
+    <string name="filter_status_wrong_host">Private DNS uses a different hostname</string>
+    <string name="filter_status_no_network">Connect to the internet to check</string>
+    <string name="filter_guard_note">While the filter is on, turning it off or uninstalling Unhooked takes 24 hours.</string>
+
+    <!-- Accessibility service, shown in Android\'s Accessibility settings -->
+    <string name="accessibility_service_summary">Blocks apps when your limits are reached</string>
+    <string name="accessibility_service_description">Unhooked reads which app is on screen and the text on Settings and browser screens. It uses this only to block apps you chose to limit, and to protect its own settings while protection is on. Nothing leaves your phone.</string>
 
     <!-- Home -->
     <string name="home_title">Unhooked</string>
@@ -14,6 +126,15 @@
     <string name="home_start_cold_turkey">Start cold turkey</string>
     <string name="home_today_title">Today</string>
     <string name="home_today_empty">Add a rule to see your screen time here.</string>
+    <string name="home_banner_title">Protection is off</string>
+    <string name="home_banner_body">Some permissions are missing.</string>
+    <string name="home_banner_fix">Fix</string>
+    <string name="home_chip_filter_on">Adult filter on</string>
+    <string name="home_chip_filter_off">Adult filter off</string>
+    <plurals name="home_chip_exits">
+        <item quantity="one">%d exit left</item>
+        <item quantity="other">%d exits left</item>
+    </plurals>
 
     <!-- Rules -->
     <string name="rules_title">Rules</string>
@@ -29,6 +150,7 @@
     <string name="settings_emergency_exits_summary">2 per month, 15 minutes each</string>
     <string name="settings_permissions">Permissions</string>
     <string name="settings_permissions_summary">What Unhooked needs to protect you</string>
+    <string name="settings_permissions_missing">Some protection is off</string>
     <string name="settings_how_protection_works">How protection works</string>
     <string name="settings_licenses">Open-source licenses</string>
     <string name="settings_version">Version %1$s</string>

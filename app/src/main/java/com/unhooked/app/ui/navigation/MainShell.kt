@@ -19,11 +19,14 @@ import com.unhooked.app.ui.rules.RulesScreen
 import com.unhooked.app.ui.settings.SettingsScreen
 
 /**
- * App shell: a bottom bar on phones, a navigation rail on tablets and unfolded foldables.
+ * The tabbed app: a bottom bar on phones, a navigation rail on tablets and unfolded foldables.
  * NavigationSuiteScaffold picks the layout from the window size class.
  */
 @Composable
-fun UnhookedNavRoot() {
+fun MainShell(
+    onOpenPermissions: () -> Unit,
+    onOpenAdultFilter: () -> Unit,
+) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
@@ -48,9 +51,13 @@ fun UnhookedNavRoot() {
         },
     ) {
         NavHost(navController = navController, startDestination = HomeRoute) {
-            composable<HomeRoute> { HomeScreen() }
+            composable<HomeRoute> {
+                HomeScreen(onFixPermissions = onOpenPermissions, onOpenAdultFilter = onOpenAdultFilter)
+            }
             composable<RulesRoute> { RulesScreen() }
-            composable<SettingsRoute> { SettingsScreen() }
+            composable<SettingsRoute> {
+                SettingsScreen(onOpenPermissions = onOpenPermissions, onOpenAdultFilter = onOpenAdultFilter)
+            }
         }
     }
 }

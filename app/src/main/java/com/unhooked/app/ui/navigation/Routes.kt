@@ -12,6 +12,22 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import com.unhooked.app.R
 import kotlinx.serialization.Serializable
 
+// --- Root graph ---
+
+@Serializable data object WelcomeRoute
+@Serializable data object HowItWorksRoute
+@Serializable data class PermissionsRoute(val fromOnboarding: Boolean)
+
+/** [kind] is a [com.unhooked.app.service.permissions.PermissionKind] name. */
+@Serializable data class DisclosureRoute(val kind: String)
+@Serializable data object AdultFilterRoute
+@Serializable data object OnboardingDoneRoute
+
+/** The tabbed app. */
+@Serializable data object MainRoute
+
+// --- Tabs inside MainRoute ---
+
 @Serializable data object HomeRoute
 @Serializable data object RulesRoute
 @Serializable data object SettingsRoute

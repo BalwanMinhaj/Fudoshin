@@ -42,6 +42,8 @@ Comparing lengths isn't enough. Moving a 22:00–07:00 block to 08:00–18:00 ma
 - Foreground detection checks **all interactive windows** (`flagRetrieveInteractiveWindows`), not only `rootInActiveWindow`, so both halves of a split screen and picture-in-picture are covered.
 - The guard phrases live in string resources, backed by Settings view IDs or activity class names where those are reliable, so other languages and phone brands still work.
 - The manifest declares **no `INTERNET` permission**, so anyone can verify that Unhooked makes no network calls.
+- It does declare `ACCESS_NETWORK_STATE`, which Android requires before an app can read whether Private DNS is on and which hostname it uses (§7.4). It only reads connection state and doesn't allow any network access.
+- Accessibility setup opens the Accessibility list, not the service's own page: that page's intent action isn't in the public SDK. On Pixel and AOSP Settings, an extra makes the list scroll to and highlight Unhooked.
 - Material 3 Expressive APIs that are still experimental are opted into in one place (the Gradle compiler options).
 
 ### Data model refinements (spec §7.6, §8)

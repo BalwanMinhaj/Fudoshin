@@ -18,6 +18,8 @@ import javax.inject.Singleton
 /** Small app-wide settings (spec §8). Rules, usage and exits live in Room. */
 data class AppSettings(
     val onboardingDone: Boolean = false,
+    /** Last onboarding step reached, so setup can resume where it was left. */
+    val onboardingStep: Int = 0,
     val adultFilterEnabled: Boolean = false,
     /**
      * The 24h adult-filter turn-off delay, or null if none is running. Stored as a countdown
@@ -37,6 +39,7 @@ class SettingsRepository @Inject constructor(
     val settings: Flow<AppSettings> = dataStore.data.map { prefs ->
         AppSettings(
             onboardingDone = prefs[Keys.ONBOARDING_DONE] ?: false,
+            onboardingStep = prefs[Keys.ONBOARDING_STEP] ?: 0,
             adultFilterEnabled = prefs[Keys.ADULT_FILTER_ENABLED] ?: false,
             filterTurnOff = prefs.readFilterTurnOff(),
             exitPauseUntilTrusted = prefs[Keys.EXIT_PAUSE_UNTIL_TRUSTED],
@@ -48,6 +51,10 @@ class SettingsRepository @Inject constructor(
 
     suspend fun setOnboardingDone(done: Boolean) {
         dataStore.edit { it[Keys.ONBOARDING_DONE] = done }
+    }
+
+    suspend fun setOnboardingStep(step: Int) {
+        dataStore.edit { it[Keys.ONBOARDING_STEP] = step }
     }
 
     suspend fun setAdultFilterEnabled(enabled: Boolean) {
@@ -100,6 +107,7 @@ class SettingsRepository @Inject constructor(
 
     private object Keys {
         val ONBOARDING_DONE = booleanPreferencesKey("onboarding_done")
+        val ONBOARDING_STEP = intPreferencesKey("onboarding_step")
         val ADULT_FILTER_ENABLED = booleanPreferencesKey("adult_filter_enabled")
         val TURN_OFF_REMAINING = longPreferencesKey("filter_turn_off_remaining_ms")
         val TURN_OFF_TRUSTED = longPreferencesKey("filter_turn_off_last_trusted")

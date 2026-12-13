@@ -4,7 +4,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import com.unhooked.app.ui.navigation.UnhookedNavRoot
+import com.unhooked.app.ui.navigation.UnhookedRoot
 import com.unhooked.app.ui.theme.UnhookedTheme
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -15,7 +15,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             UnhookedTheme {
-                UnhookedNavRoot()
+                UnhookedRoot()
             }
         }
     }
