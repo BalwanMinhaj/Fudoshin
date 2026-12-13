@@ -1,0 +1,45 @@
+# Decisions beyond the spec
+
+Approved by the project owner on 2026-12-13. These refine or change `SPEC.md`. Where the two differ, this file wins.
+
+## D1. The adult filter is guarded while it is on
+
+The spec only guarded settings during a cold turkey or locked rule. That made the 24-hour turn-off delay easy to skip: turn off accessibility or uninstall, then change Private DNS.
+
+Two levels of protection now exist:
+
+| State | Defined as | What it guards |
+|---|---|---|
+| `strictProtectionActive` | a cold turkey **or** a locked rule is active (the spec's `protectionActive`) | everything in the filter guard, plus the date & time settings. The filter can't be turned off, and its 24h countdown can't start. |
+| `filterGuardActive` | the adult filter is on **and** its 24h turn-off countdown hasn't finished | Unhooked's own pages (app info, uninstall, force stop, device admin, its accessibility toggle), the Private DNS dialog, browser secure-DNS settings, and Developer options |
+
+`tamperGuardActive = strictProtectionActive || filterGuardActive`. Device admin stays active while `tamperGuardActive` is true.
+
+- The only way out of the filter guard is **Turn off filter**, then waiting 24 hours. When the countdown ends and no strict protection is active, the guard is released. The app then tells the user they can change Private DNS or uninstall.
+- The filter setup screen says so plainly: "While the filter is on, uninstalling Unhooked takes 24 hours."
+- Spec §9, "uninstalling while protection is off is allowed", now means: while neither strict protection nor the filter guard is active.
+
+## D2. "Stricter" means the new rule covers the old one
+
+Comparing lengths isn't enough. Moving a 22:00–07:00 block to 08:00–18:00 makes it longer but frees up the night. An edit to a locked rule is accepted only if all of these hold:
+
+- **Target apps:** the new set includes every old app.
+- **Blocked time:** the rule's blocked time, as a set of minutes across the week, includes all of the old blocked time. This covers schedules, allowed windows, windows that cross midnight, and weekday changes in one check.
+  - Schedule: a window starts on a selected day and runs to its end time, which may fall on the next day.
+  - Allowed window: on a selected day, every minute outside that day's allowed window is blocked. A window that crosses midnight opens on the selected day and closes the next day.
+- **Daily limit:** the new limit is less than or equal to the old one. Daily limits apply on the selected weekdays (all 7 by default), and the new days must include all the old days.
+- **Lock:** the lock end can only move later.
+
+## D3. Tamper protection: narrower matching, more coverage, stated honestly
+
+- **Match only pages about Unhooked**, using the page heading/title or a dialog that names Unhooked. Don't block every Settings screen that merely lists it. This keeps the Accessibility list, which TalkBack users need, and the Apps list usable.
+- **Guard Developer options**, including USB debugging and Wireless debugging, while `tamperGuardActive`.
+- **Warn before starting** a cold turkey, a locked rule or the filter if USB debugging is already on.
+- **"How protection works" states the known limits:** safe mode, ADB (if debugging was already on), and factory reset can get past protection. No app can fully prevent these. The page also covers networks that block DNS-over-TLS (port 853), which have no internet while the filter is on (mobile data still works), and that work profiles aren't supported.
+
+## D4. Implementation notes (not product changes)
+
+- Foreground detection checks **all interactive windows** (`flagRetrieveInteractiveWindows`), not only `rootInActiveWindow`, so both halves of a split screen and picture-in-picture are covered.
+- The guard phrases live in string resources, backed by Settings view IDs or activity class names where those are reliable, so other languages and phone brands still work.
+- The manifest declares **no `INTERNET` permission**, so anyone can verify that Unhooked makes no network calls.
+- Material 3 Expressive APIs that are still experimental are opted into in one place (the Gradle compiler options).

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Unhooked</string>
+
+    <!-- Navigation -->
+    <string name="tab_home">Home</string>
+    <string name="tab_rules">Rules</string>
+    <string name="tab_settings">Settings</string>
+
+    <!-- Home -->
+    <string name="home_title">Unhooked</string>
+    <string name="home_cold_turkey_idle_title">No cold turkey running</string>
+    <string name="home_cold_turkey_idle_body">Block apps for a set time. Once it starts, it can\'t be stopped.</string>
+    <string name="home_start_cold_turkey">Start cold turkey</string>
+    <string name="home_today_title">Today</string>
+    <string name="home_today_empty">Add a rule to see your screen time here.</string>
+
+    <!-- Rules -->
+    <string name="rules_title">Rules</string>
+    <string name="rules_empty_title">No rules yet</string>
+    <string name="rules_empty_body">Rules limit when and how long you can use an app.</string>
+    <string name="rules_add">Add rule</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_adult_filter">Adult filter</string>
+    <string name="settings_adult_filter_summary">Blocks adult sites in every browser and app</string>
+    <string name="settings_emergency_exits">Emergency exits</string>
+    <string name="settings_emergency_exits_summary">2 per month, 15 minutes each</string>
+    <string name="settings_permissions">Permissions</string>
+    <string name="settings_permissions_summary">What Unhooked needs to protect you</string>
+    <string name="settings_how_protection_works">How protection works</string>
+    <string name="settings_licenses">Open-source licenses</string>
+    <string name="settings_version">Version %1$s</string>
+</resources>
