@@ -126,6 +126,10 @@
     <string name="home_start_cold_turkey">Start cold turkey</string>
     <string name="home_today_title">Today</string>
     <string name="home_today_empty">Add a rule to see your screen time here.</string>
+    <string name="home_today_total_label">on apps with rules</string>
+    <string name="home_today_left">%1$s left of %2$s</string>
+    <string name="home_today_reached">Limit reached. Back tomorrow.</string>
+    <string name="home_today_no_usage_access">Turn on Usage access to see your screen time.</string>
     <string name="home_banner_title">Protection is off</string>
     <string name="home_banner_body">Some permissions are missing.</string>
     <string name="home_banner_fix">Fix</string>
@@ -141,6 +145,105 @@
     <string name="rules_empty_title">No rules yet</string>
     <string name="rules_empty_body">Rules limit when and how long you can use an app.</string>
     <string name="rules_add">Add rule</string>
+    <string name="rules_paused">Paused</string>
+    <string name="rules_locked_until">Locked until %1$s</string>
+    <string name="rules_more_apps">+%1$d</string>
+
+    <!-- Rule types -->
+    <string name="rule_type_daily_limit">Daily limit</string>
+    <string name="rule_type_daily_limit_body">Use apps for a set time each day.</string>
+    <string name="rule_type_schedule">Scheduled block</string>
+    <string name="rule_type_schedule_body">Block apps at set times, like at night.</string>
+    <string name="rule_type_window">Allowed window</string>
+    <string name="rule_type_window_body">Allow apps only at set times.</string>
+
+    <!-- Rule summaries: "30 min a day · Weekdays" -->
+    <string name="rule_summary_limit">%1$s a day</string>
+    <string name="rule_summary_schedule">Blocked %1$s–%2$s</string>
+    <string name="rule_summary_window">Allowed %1$s–%2$s</string>
+    <string name="rule_summary_joined">%1$s · %2$s</string>
+    <string name="rule_name_two">%1$s, %2$s</string>
+    <string name="rule_name_more">%1$s, %2$s +%3$d</string>
+    <string name="weekdays_every_day">Every day</string>
+    <string name="weekdays_weekdays">Weekdays</string>
+    <string name="weekdays_weekends">Weekends</string>
+
+    <!-- Durations -->
+    <string name="duration_minutes">%1$d min</string>
+    <string name="duration_hours">%1$d h</string>
+    <string name="duration_hours_minutes">%1$d h %2$d min</string>
+    <plurals name="duration_days">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+
+    <!-- Rule editor -->
+    <string name="editor_title_new">New rule</string>
+    <string name="editor_title_edit">Edit rule</string>
+    <string name="editor_close">Close</string>
+    <string name="editor_delete">Delete rule</string>
+    <string name="editor_step">Step %1$d of %2$d</string>
+    <string name="editor_next">Next</string>
+    <string name="editor_save">Save rule</string>
+    <string name="editor_type_title">What kind of rule?</string>
+    <string name="editor_apps_title">Which apps?</string>
+    <plurals name="editor_apps_selected">
+        <item quantity="one">%d selected</item>
+        <item quantity="other">%d selected</item>
+    </plurals>
+    <string name="editor_configure_limit_title">How long each day?</string>
+    <string name="editor_configure_schedule_title">When should they be blocked?</string>
+    <string name="editor_configure_window_title">When are they allowed?</string>
+    <string name="editor_limit_note">Counted across all apps in this rule. Resets at midnight.</string>
+    <string name="editor_limit_slider">Daily limit</string>
+    <string name="editor_block_from">Block from</string>
+    <string name="editor_allow_from">Allow from</string>
+    <string name="editor_until">Until</string>
+    <string name="editor_time_button">%1$s, %2$s</string>
+    <string name="editor_next_day">Ends the next day.</string>
+    <string name="editor_window_note">Blocked the rest of the day. On days you don\'t choose, the apps aren\'t limited.</string>
+    <string name="editor_days_title">On these days</string>
+    <string name="editor_finish_title">Almost done</string>
+    <string name="editor_name_label">Name (optional)</string>
+    <string name="editor_lock_title">Lock this rule</string>
+    <string name="editor_lock_body">While it\'s locked, you can\'t delete, pause or loosen this rule. You can still make it stricter.</string>
+    <string name="editor_lock_more_title">Lock for longer</string>
+    <string name="editor_lock_days">Lock for %1$s</string>
+    <string name="editor_lock_add_days">Add %1$s</string>
+    <string name="editor_lock_until">Until %1$s</string>
+    <string name="editor_locked_banner">Locked until %1$s. You can only make this rule stricter.</string>
+    <string name="editor_locked_type">Locked rules can\'t change type.</string>
+    <string name="editor_locked_app">Locked</string>
+    <string name="editor_lock_confirm_title">Lock until %1$s?</string>
+    <string name="editor_lock_confirm_body">Until then, you can\'t delete, pause or loosen this rule, and Unhooked can\'t be uninstalled.</string>
+    <string name="editor_lock_confirm">Lock</string>
+    <string name="editor_delete_confirm_title">Delete this rule?</string>
+    <string name="editor_delete_confirm">Delete</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_ok">OK</string>
+
+    <!-- Why a rule or edit was refused -->
+    <string name="problem_no_apps">Choose at least one app.</string>
+    <string name="problem_no_weekdays">Choose at least one day.</string>
+    <string name="problem_limit">Choose a daily limit.</string>
+    <string name="problem_times">Choose a start and an end time.</string>
+    <string name="problem_same_time">Start and end can\'t be the same time.</string>
+    <string name="problem_locked_delete">Locked rules can\'t be deleted until the lock ends.</string>
+    <string name="problem_locked_pause">Locked rules can\'t be paused until the lock ends.</string>
+    <string name="problem_locked_type">Locked rules can\'t change type.</string>
+    <string name="problem_locked_apps">This rule is locked. You can add apps, but not remove them.</string>
+    <string name="problem_locked_limit">This rule is locked. You can lower the limit, but not raise it.</string>
+    <string name="problem_locked_days">This rule is locked. You can add days, but not remove them.</string>
+    <string name="problem_locked_time">This rule is locked. That change would allow more time, so it can\'t be saved.</string>
+    <string name="problem_locked_lock">The lock can\'t be shortened.</string>
+
+    <!-- App picker -->
+    <string name="picker_search">Search apps</string>
+    <string name="picker_clear_search">Clear search</string>
+    <string name="picker_show_system">Show system apps</string>
+    <string name="picker_recent">Recently used</string>
+    <string name="picker_all">All apps</string>
+    <string name="picker_none_found">No apps match \"%1$s\".</string>
 
     <!-- Settings -->
     <string name="settings_title">Settings</string>

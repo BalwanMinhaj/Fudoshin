@@ -21,6 +21,7 @@ import com.unhooked.app.ui.onboarding.OnboardingViewModel
 import com.unhooked.app.ui.onboarding.WelcomeScreen
 import com.unhooked.app.ui.permissions.DisclosureScreen
 import com.unhooked.app.ui.permissions.PermissionsScreen
+import com.unhooked.app.ui.rules.editor.RuleEditorScreen
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -109,7 +110,11 @@ private fun RootNavHost(startDestination: Any) {
             MainShell(
                 onOpenPermissions = { nav.navigate(PermissionsRoute(fromOnboarding = false)) },
                 onOpenAdultFilter = { nav.navigate(AdultFilterRoute) },
+                onOpenRule = { id -> nav.navigate(RuleEditorRoute(id)) },
             )
+        }
+        composable<RuleEditorRoute> {
+            RuleEditorScreen(onClose = { nav.popBackStack() })
         }
     }
 }

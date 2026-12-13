@@ -26,6 +26,9 @@ import kotlinx.serialization.Serializable
 /** The tabbed app. */
 @Serializable data object MainRoute
 
+/** Full-screen rule editor. [ruleId] 0 creates a new rule. */
+@Serializable data class RuleEditorRoute(val ruleId: Long = 0)
+
 // --- Tabs inside MainRoute ---
 
 @Serializable data object HomeRoute

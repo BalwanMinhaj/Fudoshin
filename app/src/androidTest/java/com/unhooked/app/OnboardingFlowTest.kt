@@ -1,30 +1,24 @@
 package com.unhooked.app
 
-import android.content.Context
-import androidx.annotation.StringRes
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import androidx.test.platform.app.InstrumentationRegistry
+import com.unhooked.app.TestSteps.text
 import org.junit.After
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.io.File
 
 /**
  * Walks through onboarding on a fresh install: Welcome → How it works → Permissions checklist →
  * a disclosure → Done → Home. Permissions themselves are granted in system screens, which this
  * test doesn't drive.
  *
- * One test on purpose: DataStore keeps settings in memory for the life of the process, so a
- * second test in the same run would not start from a fresh install.
- *
- * Note: this clears Unhooked's settings on the device it runs on.
+ * Note: UI tests clear Unhooked's data on the device they run on.
  */
 @RunWith(AndroidJUnit4::class)
 class OnboardingFlowTest {
@@ -32,16 +26,10 @@ class OnboardingFlowTest {
     @get:Rule
     val compose = createEmptyComposeRule()
 
-    private val context: Context = InstrumentationRegistry.getInstrumentation().targetContext
     private var scenario: ActivityScenario<MainActivity>? = null
 
-    private fun text(@StringRes id: Int) = context.getString(id)
-
     @Before
-    fun freshInstall() {
-        // The settings DataStore is created lazily by the activity, so deleting the file first
-        // starts onboarding from the beginning.
-        File(context.filesDir, "datastore/settings.preferences_pb").delete()
+    fun launch() {
         scenario = ActivityScenario.launch(MainActivity::class.java)
     }
 

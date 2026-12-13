@@ -20,6 +20,26 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <!--
+        Package visibility (Android 11+): only apps with a launcher icon (the app picker), home
+        screens (never blocked) and browsers (adult filter checks). No QUERY_ALL_PACKAGES.
+    -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.HOME" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="https" />
+        </intent>
+    </queries>
+
+    <!--
         allowBackup="false" turns off backup on Android 10–11; dataExtractionRules does the same
         on 12+. So no fullBackupContent is needed.
     -->

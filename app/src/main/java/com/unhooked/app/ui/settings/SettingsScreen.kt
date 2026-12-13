@@ -30,13 +30,13 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.unhooked.app.R
-import com.unhooked.app.ui.home.HomeViewModel
+
 
 @Composable
 fun SettingsScreen(
     onOpenPermissions: () -> Unit,
     onOpenAdultFilter: () -> Unit,
-    viewModel: HomeViewModel = hiltViewModel(),
+    viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LifecycleResumeEffect(Unit) {

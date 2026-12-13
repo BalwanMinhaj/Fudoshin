@@ -3,16 +3,27 @@ package com.unhooked.app.ui.home
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.unhooked.app.data.repository.EmergencyExitRepository
+import com.unhooked.app.data.repository.RuleRepository
+import com.unhooked.app.data.repository.UsageRepository
 import com.unhooked.app.domain.exits.EmergencyExits
 import com.unhooked.app.domain.model.FilterStatus
 import com.unhooked.app.domain.time.TrustedClock
+import com.unhooked.app.domain.time.atZone
+import com.unhooked.app.domain.usage.TodaySummary
 import com.unhooked.app.service.DnsFilterMonitor
 import com.unhooked.app.service.permissions.PermissionChecker
+import com.unhooked.app.service.permissions.PermissionKind
 import com.unhooked.app.service.permissions.missingRequired
+import com.unhooked.app.service.usage.UsageStatsReader
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import java.time.ZoneId
 import javax.inject.Inject
@@ -23,12 +34,20 @@ data class HomeState(
     val exitsLeft: Int = EmergencyExits.PER_MONTH,
 )
 
+data class TodayState(
+    val summary: TodaySummary,
+    val usageAccess: Boolean,
+)
+
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     private val permissions: PermissionChecker,
     dnsFilterMonitor: DnsFilterMonitor,
     exitRepository: EmergencyExitRepository,
-    clock: TrustedClock,
+    rules: RuleRepository,
+    private val usage: UsageRepository,
+    private val usageStats: UsageStatsReader,
+    private val clock: TrustedClock,
 ) : ViewModel() {
 
     val state: StateFlow<HomeState> = combine(
@@ -43,5 +62,35 @@ class HomeViewModel @Inject constructor(
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeState())
 
-    fun refresh() = permissions.refresh()
+    private val refreshes = MutableStateFlow(0)
+
+    private val usageAccess = permissions.statuses
+        .map { list -> list.any { it.kind == PermissionKind.USAGE_ACCESS && it.granted } }
+        .distinctUntilChanged()
+
+    /** The Today card (spec §5.2). Null until first loaded. */
+    val today: StateFlow<TodayState?> = combine(rules.rules, usageAccess, everyMinute(), refreshes) { ruleList, access, _, _ ->
+        ruleList to access
+    }.map { (ruleList, access) ->
+        val zone = ZoneId.systemDefault()
+        val now = clock.now().atZone(zone)
+        val tracked = usage.getAppUsage(now.toLocalDate())
+        val recorded = if (access) usageStats.todayForeground(zone) else emptyMap()
+        TodayState(
+            summary = TodaySummary.compute(ruleList, TodaySummary.mergeUsage(tracked, recorded), now.dayOfWeek),
+            usageAccess = access,
+        )
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    fun refresh() {
+        permissions.refresh()
+        refreshes.value++
+    }
+
+    private fun everyMinute() = flow {
+        while (true) {
+            emit(Unit)
+            delay(60_000)
+        }
+    }
 }

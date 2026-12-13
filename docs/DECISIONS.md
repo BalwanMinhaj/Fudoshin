@@ -55,3 +55,15 @@ Comparing lengths isn't enough. Moving a 22:00–07:00 block to 08:00–18:00 ma
 - **Daily-limit usage is derived, not stored twice:** a rule's used time is the sum of `usage_app` across its target apps for the local day. `usage_day` keeps only the per-rule "5 minutes left" warning flag.
 - **Emergency exits:** logs dated in a later month also count against the current month. Moving the clock forward to get fresh exits and then back again doesn't refill them.
 - **Usage updates** are an update-then-insert inside a transaction. SQLite on Android 10 predates the `UPSERT` clause.
+
+### Rules, app picker and Today (Phase 4)
+
+These fill gaps the spec leaves open. None changes a **[DECIDED]** item.
+
+- **Locking asks for confirmation.** Saving with "Lock this rule" on shows a dialog with the end date, saying the rule can't be deleted, paused or loosened, and that Unhooked can't be uninstalled until then.
+- **Lock length:** 1–30 days per save. A locked rule's lock can be extended later, which counts as stricter.
+- **Requiring the adult filter before locking** (§7.4, "a locked rule can't be started while the filter is OFF") comes in Phase 7, as §13 schedules it.
+- **"Show system apps"** hides apps that came with the phone and were never updated. System apps the user opened in the past week (from Usage access) always show, so a preinstalled YouTube isn't hidden. The home screen, System UI, the keyboard, the dialer, and emergency and call screens are never listed, because they're never blocked.
+- **Today card:** each app's time is the larger of Unhooked's own count (from Phase 5) and Android's usage records. Either can miss time, and neither adds any.
+- **Rule names** default to the apps' names ("Instagram, YouTube +2"). The user can type their own.
+- **UI tests** run through AndroidX Test Orchestrator with `clearPackageData`, so each test starts from a fresh install. They wipe Unhooked's data on the device they run on.

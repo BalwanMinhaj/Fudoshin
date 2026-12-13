@@ -26,6 +26,7 @@ import com.unhooked.app.ui.settings.SettingsScreen
 fun MainShell(
     onOpenPermissions: () -> Unit,
     onOpenAdultFilter: () -> Unit,
+    onOpenRule: (ruleId: Long) -> Unit,
 ) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
@@ -54,7 +55,7 @@ fun MainShell(
             composable<HomeRoute> {
                 HomeScreen(onFixPermissions = onOpenPermissions, onOpenAdultFilter = onOpenAdultFilter)
             }
-            composable<RulesRoute> { RulesScreen() }
+            composable<RulesRoute> { RulesScreen(onOpenRule = onOpenRule) }
             composable<SettingsRoute> {
                 SettingsScreen(onOpenPermissions = onOpenPermissions, onOpenAdultFilter = onOpenAdultFilter)
             }

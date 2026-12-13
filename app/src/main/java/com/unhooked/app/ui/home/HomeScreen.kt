@@ -29,6 +29,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LargeTopAppBar
+import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -48,7 +49,10 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.unhooked.app.R
+import com.unhooked.app.domain.usage.LimitProgress
 import com.unhooked.app.ui.components.ContentMaxWidth
+import com.unhooked.app.ui.format.Formats
+import com.unhooked.app.ui.format.formats
 
 @Composable
 fun HomeScreen(
@@ -57,6 +61,7 @@ fun HomeScreen(
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val today by viewModel.today.collectAsStateWithLifecycle()
     LifecycleResumeEffect(Unit) {
         viewModel.refresh()
         onPauseOrDispose { }
@@ -91,7 +96,7 @@ fun HomeScreen(
             }
             item { StatusChips(state, onOpenAdultFilter, itemModifier) }
             item { ColdTurkeyHeroCard(modifier = itemModifier) }
-            item { TodayCard(modifier = itemModifier) }
+            item { TodayCard(today, modifier = itemModifier) }
         }
     }
 }
@@ -207,26 +212,77 @@ private fun ColdTurkeyHeroCard(modifier: Modifier = Modifier) {
     }
 }
 
+/** Screen time on apps with rules, and what's left of each daily limit (spec §5.2). */
 @Composable
-private fun TodayCard(modifier: Modifier = Modifier) {
+private fun TodayCard(today: TodayState?, modifier: Modifier = Modifier) {
+    val format = formats()
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
     ) {
         Column(
             modifier = Modifier.padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
                 text = stringResource(R.string.home_today_title),
                 style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.semantics { heading() },
             )
-            Text(
-                text = stringResource(R.string.home_today_empty),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            val summary = today?.summary
+            if (summary == null || !summary.hasRules) {
+                Text(
+                    text = stringResource(R.string.home_today_empty),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                return@Column
+            }
+            Column(Modifier.semantics(mergeDescendants = true) {}) {
+                Text(
+                    text = format.duration(summary.totalMs),
+                    style = MaterialTheme.typography.displaySmall,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+                Text(
+                    text = stringResource(R.string.home_today_total_label),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            summary.limits.forEach { LimitRow(it, format) }
+            if (!today.usageAccess) {
+                Text(
+                    text = stringResource(R.string.home_today_no_usage_access),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.tertiary,
+                )
+            }
         }
+    }
+}
+
+@Composable
+private fun LimitRow(limit: LimitProgress, format: Formats) {
+    val reached = limit.leftMs == 0L
+    Column(
+        modifier = Modifier.semantics(mergeDescendants = true) {},
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Text(limit.name, style = MaterialTheme.typography.titleSmall)
+        LinearWavyProgressIndicator(
+            progress = { limit.fraction },
+            modifier = Modifier.fillMaxWidth(),
+            color = if (reached) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+        )
+        Text(
+            text = if (reached) {
+                stringResource(R.string.home_today_reached)
+            } else {
+                stringResource(R.string.home_today_left, format.duration(limit.leftMs), format.duration(limit.limitMs))
+            },
+            style = MaterialTheme.typography.bodyMedium,
+            color = if (reached) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
