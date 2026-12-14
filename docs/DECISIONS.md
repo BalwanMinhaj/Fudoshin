@@ -105,3 +105,13 @@ The owner asked for the Rules screens to say more. Added:
 - **Refused while strict protection runs** (spec §3.6). If the 24 hours run out while a cold turkey or locked rule is running, the filter stays guarded until that ends ("The filter turns off when your cold turkey or locked rules end"), then it's released with a notification.
 - **Releasing:** the countdown save every minute releases it (`CountdownKeeper`). Opening the filter screen does the same, in case the accessibility service isn't running.
 - **UI tests** check whichever case the device is in: with Private DNS set to the filter, the cold turkey starts after the hold; without it, the start and lock controls are disabled and say why.
+
+## Tamper protection (Phase 8)
+
+- **What's guarded, and when** (D1): with any protection (`tamperGuardActive`): pages about Unhooked, the Private DNS dialog, browser secure-DNS settings and Developer options (USB / wireless debugging). With a cold turkey or locked rule (`strictActive`) also date & time.
+- **Pages about Unhooked** (D3) are windows from the protected apps (Settings, package installer, permission controller, Play Store, Files, Digital Wellbeing, and common Samsung / Xiaomi / OnePlus equivalents) that name Unhooked in the window title, a heading, or a dialog, or name it and show a single-app button such as "Force stop" or "Uninstall". Lists that merely include Unhooked (Accessibility, All apps, Settings search results) stay usable.
+- **Phrases and packages are resources** (`res/values/tamper.xml`) so other languages and phone brands can be added without code changes. Matching ignores case; the single-app buttons must match exactly.
+- **Browsers:** only their own settings screens are read. Web page content (WebView subtrees) is skipped, so an article about "DNS over HTTPS" isn't blocked and Unhooked never reads what you browse.
+- **The Private DNS dialog stays open while the filter is broken** (off or a different hostname), so it can be fixed. Browsers are blocked and a high-priority notification shows until it is ("Adult filter is off. Tap to fix." opens the filter screen).
+- **Closing a guarded screen:** back (closes a dialog), home, then the block screen says what is protected and until when.
+- **Locking a rule warns when USB debugging is on**, like the cold turkey review (D3).

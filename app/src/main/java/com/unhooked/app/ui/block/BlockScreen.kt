@@ -34,6 +34,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.unhooked.app.R
+import com.unhooked.app.domain.tamper.TamperKind
 import com.unhooked.app.ui.components.AppIcon
 import com.unhooked.app.ui.components.ContentMaxWidth
 import com.unhooked.app.ui.format.Formats
@@ -139,5 +140,18 @@ private fun texts(info: BlockInfo, now: Long, format: Formats): Pair<String, Str
         BlockKind.COLD_TURKEY -> stringResource(R.string.block_title_cold_turkey, format.remaining(info.remainingMs)) to
             stringResource(R.string.block_body_cold_turkey, format.dateTime(now + info.remainingMs))
         BlockKind.ADULT_FILTER_OFF -> stringResource(R.string.block_title_filter) to stringResource(R.string.block_body_filter)
+        BlockKind.TAMPER -> {
+            val what = stringResource(
+                when (info.tamper) {
+                    TamperKind.PRIVATE_DNS -> R.string.tamper_body_private_dns
+                    TamperKind.DATE_TIME -> R.string.tamper_body_date_time
+                    TamperKind.BROWSER_SECURE_DNS -> R.string.tamper_body_secure_dns
+                    TamperKind.DEVELOPER_OPTIONS -> R.string.tamper_body_developer
+                    TamperKind.APP_PAGE, null -> R.string.tamper_body_app
+                },
+            )
+            val why = stringResource(if (info.strict) R.string.tamper_why_strict else R.string.tamper_why_filter)
+            stringResource(R.string.tamper_title) to "$what $why"
+        }
     }
 }

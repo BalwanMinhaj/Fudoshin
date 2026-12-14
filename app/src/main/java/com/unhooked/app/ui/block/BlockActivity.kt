@@ -17,6 +17,7 @@ import com.unhooked.app.MainActivity
 import com.unhooked.app.data.apps.AppIconLoader
 import com.unhooked.app.domain.policy.BlockReason
 import com.unhooked.app.domain.policy.Decision
+import com.unhooked.app.domain.tamper.TamperKind
 import com.unhooked.app.domain.time.TrustedClock
 import com.unhooked.app.ui.components.LocalAppIconLoader
 import com.unhooked.app.ui.theme.UnhookedTheme
@@ -76,10 +77,7 @@ class BlockActivity : ComponentActivity() {
     }
 
     private fun openUnhooked() {
-        startActivity(
-            Intent(this, MainActivity::class.java)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
-        )
+        startActivity(MainActivity.openAdultFilter(this))
         finish()
     }
 
@@ -97,6 +95,17 @@ class BlockActivity : ComponentActivity() {
         private const val EXTRA_UNTIL = "until"
         private const val EXTRA_REMAINING = "remaining"
         private const val EXTRA_EXIT_ALLOWED = "exit_allowed"
+        private const val EXTRA_TAMPER = "tamper"
+        private const val EXTRA_STRICT = "strict"
+
+        /** A guarded screen was closed (spec §7.3). */
+        fun tamperIntent(context: Context, packageName: String, kind: TamperKind, strict: Boolean): Intent =
+            Intent(context, BlockActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)
+                .putExtra(EXTRA_PACKAGE, packageName)
+                .putExtra(EXTRA_KIND, BlockKind.TAMPER)
+                .putExtra(EXTRA_TAMPER, kind)
+                .putExtra(EXTRA_STRICT, strict)
 
         fun intent(context: Context, packageName: String, decision: Decision.Block): Intent {
             val intent = Intent(context, BlockActivity::class.java)
@@ -135,6 +144,8 @@ class BlockActivity : ComponentActivity() {
                 untilTrusted = intent.getLongExtra(EXTRA_UNTIL, NONE).takeIf { it != NONE },
                 remainingMs = intent.getLongExtra(EXTRA_REMAINING, 0),
                 exitAllowed = intent.getBooleanExtra(EXTRA_EXIT_ALLOWED, false),
+                tamper = IntentCompat.getSerializableExtra(intent, EXTRA_TAMPER, TamperKind::class.java),
+                strict = intent.getBooleanExtra(EXTRA_STRICT, false),
             )
         }
 
@@ -142,7 +153,7 @@ class BlockActivity : ComponentActivity() {
     }
 }
 
-enum class BlockKind { COLD_TURKEY, DAILY_LIMIT, SCHEDULE, ALLOWED_WINDOW, ADULT_FILTER_OFF }
+enum class BlockKind { COLD_TURKEY, DAILY_LIMIT, SCHEDULE, ALLOWED_WINDOW, ADULT_FILTER_OFF, TAMPER }
 
 /** What the block screen shows. */
 data class BlockInfo(
@@ -156,6 +167,10 @@ data class BlockInfo(
     val remainingMs: Long,
     /** The block comes only from time rules, so an emergency exit can lift it. */
     val exitAllowed: Boolean,
+    /** For [BlockKind.TAMPER]: which guarded screen. */
+    val tamper: TamperKind? = null,
+    /** For [BlockKind.TAMPER]: a cold turkey or locked rule is running (else only the filter guard). */
+    val strict: Boolean = false,
 ) {
     companion object
 }

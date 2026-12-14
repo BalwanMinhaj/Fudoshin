@@ -1,6 +1,7 @@
 package com.unhooked.app.ui.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
@@ -50,15 +51,25 @@ class RootViewModel @Inject constructor(settings: SettingsRepository) : ViewMode
 }
 
 @Composable
-fun UnhookedRoot(viewModel: RootViewModel = hiltViewModel()) {
+fun UnhookedRoot(
+    openAdultFilter: Boolean = false,
+    onOpened: () -> Unit = {},
+    viewModel: RootViewModel = hiltViewModel(),
+) {
     val start by viewModel.start.collectAsStateWithLifecycle()
     // Settings load in a few milliseconds; the window background shows until then.
-    start?.let { RootNavHost(startDestination = it) }
+    start?.let { RootNavHost(startDestination = it, openAdultFilter = openAdultFilter, onOpened = onOpened) }
 }
 
 @Composable
-private fun RootNavHost(startDestination: Any) {
+private fun RootNavHost(startDestination: Any, openAdultFilter: Boolean, onOpened: () -> Unit) {
     val nav = rememberNavController()
+    LaunchedEffect(openAdultFilter) {
+        if (!openAdultFilter) return@LaunchedEffect
+        // Only once set up; during onboarding the filter step comes in its own time.
+        if (startDestination == MainRoute) nav.navigate(AdultFilterRoute) { launchSingleTop = true }
+        onOpened()
+    }
     val onboarding: OnboardingViewModel = hiltViewModel()
 
     NavHost(navController = nav, startDestination = startDestination) {

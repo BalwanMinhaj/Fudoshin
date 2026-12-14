@@ -7,6 +7,7 @@ import com.unhooked.app.data.repository.UsageRepository
 import com.unhooked.app.data.settings.AppSettings
 import com.unhooked.app.data.settings.SettingsRepository
 import com.unhooked.app.domain.model.ColdTurkey
+import com.unhooked.app.domain.model.FilterStatus
 import com.unhooked.app.domain.model.Rule
 import com.unhooked.app.domain.model.RuleType
 import com.unhooked.app.domain.policy.Decision
@@ -73,6 +74,8 @@ class Enforcer @Inject constructor(
     private var recorded: Map<String, Long> = emptyMap()
     private var warned: Set<Long> = emptySet()
     private var loaded = false
+    /** Whether the "filter is off" notification is showing; null until first checked. */
+    private var filterAlert: Boolean? = null
 
     private var job: Job? = null
 
@@ -98,6 +101,7 @@ class Enforcer @Inject constructor(
                     savePending()
                     ensureDay()
                     checkWarnings()
+                    checkFilterAlert()
                     val elapsed = SystemClock.elapsedRealtime()
                     if (elapsed - lastMinuteWork >= MINUTE_WORK_MS) {
                         lastMinuteWork = elapsed
@@ -219,6 +223,19 @@ class Enforcer @Inject constructor(
                 notifier.limitWarning(rule.id, rule.name, Formats.from(context).remaining(left))
             }
         }
+    }
+
+    /**
+     * While the filter should be on but Private DNS is off or changed: a high-priority
+     * notification until it's fixed (spec §7.3). Browsers are blocked meanwhile by the engine.
+     */
+    private fun checkFilterAlert() {
+        val status = filter.status.value
+        val broken = status == FilterStatus.OFF || status == FilterStatus.WRONG_HOST
+        val alert = broken && protection().filterExpected
+        if (alert == filterAlert) return
+        filterAlert = alert
+        if (alert) notifier.filterOff() else notifier.cancelFilterOff()
     }
 
     private fun today(): LocalDate = clock.now().atZone(ZoneId.systemDefault()).toLocalDate()

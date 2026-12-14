@@ -544,6 +544,13 @@ private fun LockCard(state: EditorState, format: Formats, viewModel: RuleEditorV
             if (draft.lockOn || extending) {
                 draft.type?.let { LockRulesText(it) }
             }
+            if (draft.lockOn && state.adbOn) {
+                Text(
+                    text = stringResource(R.string.ct_review_adb),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
             if (draft.lockOn) {
                 val days = format.days(draft.lockDays)
                 val amount = stringResource(if (extending) R.string.editor_lock_add_days else R.string.editor_lock_days, days)

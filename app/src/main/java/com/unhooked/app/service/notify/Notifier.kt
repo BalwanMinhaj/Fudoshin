@@ -58,6 +58,7 @@ class Notifier @Inject constructor(
             text = context.getString(R.string.notify_filter_off_body),
             ongoing = true,
             priority = NotificationCompat.PRIORITY_HIGH,
+            open = MainActivity.openAdultFilter(context),
         )
     }
 
@@ -90,24 +91,20 @@ class Notifier @Inject constructor(
         text: String,
         ongoing: Boolean = false,
         priority: Int = NotificationCompat.PRIORITY_DEFAULT,
+        open: Intent = Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
     ) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) {
             return
         }
-        val open = PendingIntent.getActivity(
-            context,
-            0,
-            Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-        )
+        val tap = PendingIntent.getActivity(context, id, open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val notification = NotificationCompat.Builder(context, channel)
             .setSmallIcon(R.drawable.ic_stat_unhooked)
             .setContentTitle(title)
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
-            .setContentIntent(open)
+            .setContentIntent(tap)
             .setAutoCancel(!ongoing)
             .setOngoing(ongoing)
             .setPriority(priority)

@@ -450,4 +450,14 @@
     <string name="filter_confirm_body">It turns off in 24 hours. Until then nothing changes, and you can cancel.</string>
     <string name="filter_confirm_action">Start 24-hour countdown</string>
     <string name="settings_filter_turning_off">Turns off in %1$s</string>
+
+    <!-- Guarded screens (spec §7.3) -->
+    <string name="tamper_title">This is protected right now</string>
+    <string name="tamper_body_app">Unhooked\'s settings, turning it off and uninstalling it are locked.</string>
+    <string name="tamper_body_private_dns">Private DNS keeps the adult filter on, so it can\'t be changed.</string>
+    <string name="tamper_body_date_time">Date and time settings are locked, so countdowns and schedules can\'t be skipped.</string>
+    <string name="tamper_body_secure_dns">A browser\'s secure DNS setting would get around the adult filter, so it\'s locked.</string>
+    <string name="tamper_body_developer">Developer options are locked.</string>
+    <string name="tamper_why_strict">This lasts until your cold turkey and locked rules end.</string>
+    <string name="tamper_why_filter">The adult filter is on. Turning it off in Unhooked takes 24 hours.</string>
 </resources>

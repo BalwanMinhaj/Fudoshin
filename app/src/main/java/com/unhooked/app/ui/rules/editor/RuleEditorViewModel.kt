@@ -102,6 +102,8 @@ data class EditorState(
     val done: Boolean = false,
     /** The adult filter works (or can't be checked), so a new lock may start (spec §7.4). */
     val filterOk: Boolean = true,
+    /** USB debugging is on, which can get past protection (D3). */
+    val adbOn: Boolean = false,
 ) {
     /** A lock can be turned on: the rule is already locked (extending), or the filter is on. */
     val canLock: Boolean get() = isLocked || filterOk
@@ -228,8 +230,12 @@ class RuleEditorViewModel @Inject constructor(
 
     fun setLockOn(on: Boolean) {
         if (on && !_state.value.canLock) return
+        if (on) _state.update { it.copy(adbOn = adbOn()) }
         editDraft { it.copy(lockOn = on) }
     }
+
+    private fun adbOn(): Boolean =
+        android.provider.Settings.Global.getInt(context.contentResolver, android.provider.Settings.Global.ADB_ENABLED, 0) == 1
 
     fun setLockDays(days: Int) = editDraft { it.copy(lockDays = days.coerceIn(1, RuleEdits.MAX_LOCK_DAYS)) }
 

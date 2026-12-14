@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Tamper protection (spec §7.3, docs/DECISIONS.md D1 and D3). Phrases are matched against the
+    text on screen, ignoring case. They are translatable: add each language's wording, and extra
+    wording used by other phone brands, to the same lists.
+-->
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Buttons found only on a single app's page. Matched exactly. -->
+    <string-array name="tamper_app_actions">
+        <item>Force stop</item>
+        <item>Uninstall</item>
+        <item>Uninstall updates</item>
+        <item>Deactivate this device admin app</item>
+        <item>Deactivate</item>
+        <item>Clear storage</item>
+        <item>Clear data</item>
+        <item>Disable</item>
+    </string-array>
+
+    <!-- The Private DNS dialog. -->
+    <string-array name="tamper_private_dns">
+        <item>Private DNS provider hostname</item>
+        <item>Hostname of DNS provider</item>
+    </string-array>
+
+    <!-- Date and time settings (strict protection only). -->
+    <string-array name="tamper_date_time">
+        <item>Set time automatically</item>
+        <item>Automatic date &amp; time</item>
+        <item>Automatic date and time</item>
+        <item>Set time zone automatically</item>
+        <item>Automatic time zone</item>
+        <item>Use network-provided time</item>
+        <item>Use network-provided time zone</item>
+    </string-array>
+
+    <!-- Browser settings that would get around Private DNS. Web pages themselves are not read. -->
+    <string-array name="tamper_secure_dns">
+        <item>Use secure DNS</item>
+        <item>DNS over HTTPS</item>
+        <item>Secure DNS</item>
+    </string-array>
+
+    <!-- Developer options (D3). -->
+    <string-array name="tamper_developer">
+        <item>USB debugging</item>
+        <item>Wireless debugging</item>
+    </string-array>
+
+    <!--
+        Apps whose screens can change Unhooked or its protection (spec §7.3), including common
+        Samsung, Xiaomi and OnePlus/OPPO equivalents. Package names, not translatable.
+    -->
+    <string-array name="tamper_protected_packages" translatable="false" tools:ignore="MissingTranslation">
+        <item>com.android.settings</item>
+        <item>com.google.android.settings.intelligence</item>
+        <item>com.android.packageinstaller</item>
+        <item>com.google.android.packageinstaller</item>
+        <item>com.android.permissioncontroller</item>
+        <item>com.google.android.permissioncontroller</item>
+        <item>com.google.android.apps.wellbeing</item>
+        <item>com.google.android.apps.nbu.files</item>
+        <item>com.android.vending</item>
+        <item>com.samsung.android.lool</item>
+        <item>com.samsung.android.sm.devicesecurity</item>
+        <item>com.samsung.android.forest</item>
+        <item>com.samsung.android.app.galaxyfinder</item>
+        <item>com.sec.android.app.myfiles</item>
+        <item>com.miui.securitycenter</item>
+        <item>com.miui.securityadd</item>
+        <item>com.miui.packageinstaller</item>
+        <item>com.miui.cleanmaster</item>
+        <item>com.mi.android.globalFileexplorer</item>
+        <item>com.oplus.securitypermission</item>
+        <item>com.coloros.safecenter</item>
+        <item>com.oneplus.security</item>
+        <item>com.coloros.filemanager</item>
+    </string-array>
+</resources>

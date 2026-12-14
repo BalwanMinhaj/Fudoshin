@@ -11,10 +11,17 @@ import android.os.Looper
 import android.os.PowerManager
 import android.os.SystemClock
 import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
 import androidx.core.content.ContextCompat
+import com.unhooked.app.R
+import com.unhooked.app.domain.model.FilterStatus
 import com.unhooked.app.domain.policy.Decision
+import com.unhooked.app.domain.tamper.TamperKind
+import com.unhooked.app.domain.tamper.TamperRules
+import com.unhooked.app.domain.tamper.WindowSource
 import com.unhooked.app.service.enforcement.Enforcer
+import com.unhooked.app.service.tamper.ScreenReader
 import com.unhooked.app.ui.block.BlockActivity
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
@@ -27,8 +34,8 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /**
- * Detects the app on screen and blocks it when a rule or cold turkey says so (spec §7.1, §7.2).
- * Tamper protection is added in Phase 8.
+ * Detects the app on screen and blocks it when a rule or cold turkey says so (spec §7.1, §7.2),
+ * and guards the screens that could switch protection off (spec §7.3, D1, D3).
  *
  * Checks run on window changes (content changes throttled to ~700 ms) and on a 2-second tick,
  * so an app is also blocked mid-session when its limit runs out or a schedule starts.
@@ -44,6 +51,10 @@ class BlockerAccessibilityService : AccessibilityService() {
     private var lastBlockedPackage: String? = null
     private var lastBlockedAt = 0L
     private val recheck = Runnable { check() }
+
+    private val appLabel by lazy { getString(R.string.app_name) }
+    private val phrases by lazy { ScreenReader.phrases(this) }
+    private val protectedPackages by lazy { ScreenReader.protectedPackages(this) }
 
     private val packageChanges = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -127,6 +138,7 @@ class BlockerAccessibilityService : AccessibilityService() {
         val active = if (screenOn) activePackage() else null
         enforcer.onForeground(active)
         if (!screenOn) return
+        if (checkTamper()) return
         for (pkg in visibleApps(active)) {
             val decision = enforcer.decide(pkg)
             if (decision is Decision.Block) {
@@ -142,11 +154,7 @@ class BlockerAccessibilityService : AccessibilityService() {
         return power?.isInteractive != false && keyguard?.isKeyguardLocked != true
     }
 
-    private fun activePackage(): String? = try {
-        rootInActiveWindow?.packageName?.toString()
-    } catch (_: RuntimeException) {
-        null
-    }
+    private fun activePackage(): String? = activeRoot()?.packageName?.toString()
 
     /** The app in front, plus any other app window on screen (split screen, spec §9). */
     private fun visibleApps(active: String?): List<String> {
@@ -166,6 +174,70 @@ class BlockerAccessibilityService : AccessibilityService() {
             if (pkg != null && pkg !in result) result += pkg
         }
         return result
+    }
+
+    /**
+     * Guarded screens (spec §7.3): pages about Unhooked, Private DNS, date & time, browser secure
+     * DNS and Developer options. Returns true if one was closed.
+     */
+    private fun checkTamper(): Boolean {
+        val protection = enforcer.protection()
+        if (!protection.tamperGuardActive) return false
+        val system = enforcer.systemPackages() ?: return false
+        val filterBroken = enforcer.filterStatus().let { it == FilterStatus.OFF || it == FilterStatus.WRONG_HOST }
+        for ((root, title) in appWindowRoots()) {
+            val pkg = root.packageName?.toString() ?: continue
+            if (pkg == packageName || pkg in system.neverBlock) continue
+            val source = when (pkg) {
+                in protectedPackages -> WindowSource.PROTECTED_APP
+                in system.browsers -> WindowSource.BROWSER
+                else -> continue
+            }
+            val texts = try {
+                ScreenReader.read(root)
+            } catch (_: RuntimeException) {
+                continue
+            }
+            val kind = TamperRules.check(source, title, texts, appLabel, protection, filterBroken, phrases) ?: continue
+            closeGuarded(pkg, kind, protection.strictActive)
+            return true
+        }
+        return false
+    }
+
+    /** Every app window's root with its title, the focused one first. */
+    private fun appWindowRoots(): List<Pair<AccessibilityNodeInfo, String?>> {
+        val result = ArrayList<Pair<AccessibilityNodeInfo, String?>>(2)
+        try {
+            for (window in windows) {
+                if (window.type != AccessibilityWindowInfo.TYPE_APPLICATION) continue
+                val root = window.root ?: continue
+                val entry = root to window.title?.toString()
+                if (window.isFocused) result.add(0, entry) else result += entry
+            }
+        } catch (_: RuntimeException) {
+            // Window lists can change while being read; the next check catches up.
+        }
+        if (result.isEmpty()) activeRoot()?.let { result += it to null }
+        return result
+    }
+
+    private fun activeRoot(): AccessibilityNodeInfo? = try {
+        rootInActiveWindow
+    } catch (_: RuntimeException) {
+        null
+    }
+
+    /** Back (closes a dialog), home, then say why. */
+    private fun closeGuarded(pkg: String, kind: TamperKind, strict: Boolean) {
+        val now = SystemClock.elapsedRealtime()
+        val key = "tamper:$kind"
+        if (key == lastBlockedPackage && now - lastBlockedAt < DEBOUNCE_MS) return
+        lastBlockedPackage = key
+        lastBlockedAt = now
+        performGlobalAction(GLOBAL_ACTION_BACK)
+        performGlobalAction(GLOBAL_ACTION_HOME)
+        handler.postDelayed({ startActivity(BlockActivity.tamperIntent(this, pkg, kind, strict)) }, LAUNCH_DELAY_MS)
     }
 
     /** Go home, then show the block screen (spec §7.2). Debounced so it can't loop. */
