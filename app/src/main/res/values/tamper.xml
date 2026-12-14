@@ -25,6 +25,8 @@
     <string-array name="tamper_grant_device_admin">
         <item>Activate this device admin app</item>
         <item>Activate device admin app</item>
+        <item>Allow restricted settings</item>
+        <item>Restricted setting</item>
     </string-array>
     <string-array name="tamper_grant_usage_access">
         <item>Permit usage access</item>

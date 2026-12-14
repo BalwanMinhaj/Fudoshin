@@ -132,8 +132,8 @@ fun DisclosureScreen(
                 if (!granted) {
                     InfoBlock(Icons.AutoMirrored.Outlined.ArrowForward,stringResource(R.string.disclosure_next_title), stringResource(copy.next))
                 }
-                if (kind == PermissionKind.ACCESSIBILITY && !granted && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                    RestrictedSettingsHint(onOpenAppInfo = { PermissionIntents.openAppInfo(context) })
+                if (kind in RESTRICTED_KINDS && !granted && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    RestrictedSettingsHint(onOpenAppInfo = { viewModel.openAppInfo(context, kind) })
                 }
                 if (kind == PermissionKind.NOTIFICATIONS && notificationsDenied && !granted) {
                     HintCard(
@@ -146,6 +146,9 @@ fun DisclosureScreen(
         }
     }
 }
+
+/** Permissions Android locks for installs from outside the Play Store until restricted settings are allowed. */
+private val RESTRICTED_KINDS = setOf(PermissionKind.ACCESSIBILITY, PermissionKind.DEVICE_ADMIN)
 
 /** Spec §6: sideloaded installs on Android 13+ must allow restricted settings first. */
 @Composable

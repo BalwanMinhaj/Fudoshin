@@ -24,7 +24,8 @@ class TamperRulesTest {
         title: String? = null,
         filterBroken: Boolean = false,
         grants: List<String> = emptyList(),
-    ) = TamperRules.check(source, title, texts, "Unhooked", protection, filterBroken, phrases, grants)
+        appInfoPass: Boolean = false,
+    ) = TamperRules.check(source, title, texts, "Unhooked", protection, filterBroken, phrases, grants, appInfoPass)
 
     private fun t(vararg texts: String) = texts.map { ScreenText(it) }
 
@@ -100,6 +101,21 @@ class TamperRulesTest {
         assertNull(check(activate, grants = listOf("Activate this device admin app")))
         // Once it's granted, the phrase isn't passed in and the page is guarded again.
         assertEquals(TamperKind.APP_PAGE, check(activate))
+    }
+
+    @Test
+    fun `the app info pass opens Unhooked's page but not its dialogs`() {
+        val appInfo = t("App info", "Unhooked", "Open", "Force stop", "Uninstall")
+        assertNull(check(appInfo, filterOnly, appInfoPass = true))
+        assertEquals(TamperKind.APP_PAGE, check(appInfo, filterOnly))
+        val forceStop = appInfo.map { it.copy(dialog = false) } +
+            listOf(ScreenText("Force stop?", dialog = true), ScreenText("If you force stop an app, it may misbehave.", dialog = true))
+        assertEquals(TamperKind.APP_PAGE, check(forceStop, filterOnly, appInfoPass = true))
+    }
+
+    @Test
+    fun `the app info pass doesn't open other guarded screens`() {
+        assertEquals(TamperKind.DEVELOPER_OPTIONS, check(t("Developer options", "USB debugging"), filterOnly, appInfoPass = true))
     }
 
     @Test

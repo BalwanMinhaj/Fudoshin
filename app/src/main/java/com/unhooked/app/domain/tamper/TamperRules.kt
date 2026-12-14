@@ -54,6 +54,9 @@ object TamperRules {
      * @param grantPhrases Phrases of Android's pages that grant Unhooked a permission it doesn't
      *   have yet (device admin activation, usage access, battery, notifications). Those pages stay
      *   open so a skipped permission can still be granted; they can't take anything away.
+     * @param appInfoPass Unhooked's own App info was opened from its "Allow restricted settings"
+     *   hint and the permission is still missing. Pages about Unhooked stay open then, so the ⋮
+     *   menu can be reached; dialogs about it (uninstall, force stop, clear storage) don't.
      */
     fun check(
         source: WindowSource,
@@ -64,6 +67,7 @@ object TamperRules {
         filterBroken: Boolean,
         phrases: TamperPhrases,
         grantPhrases: List<String> = emptyList(),
+        appInfoPass: Boolean = false,
     ): TamperKind? {
         if (!protection.tamperGuardActive) return null
         fun contains(list: List<String>) = texts.any { t -> list.any { t.text.contains(it, ignoreCase = true) } }
@@ -71,7 +75,9 @@ object TamperRules {
         return when (source) {
             WindowSource.BROWSER -> if (contains(phrases.secureDns)) TamperKind.BROWSER_SECURE_DNS else null
             WindowSource.PROTECTED_APP -> when {
-                isAboutApp(windowTitle, texts, appLabel, phrases.appActions) && !contains(grantPhrases) -> TamperKind.APP_PAGE
+                isAboutApp(windowTitle, texts, appLabel, phrases.appActions) &&
+                    !contains(grantPhrases) &&
+                    !(appInfoPass && texts.none { it.dialog }) -> TamperKind.APP_PAGE
                 !filterBroken && contains(phrases.privateDns) -> TamperKind.PRIVATE_DNS
                 contains(phrases.developer) -> TamperKind.DEVELOPER_OPTIONS
                 protection.strictActive && contains(phrases.dateTime) -> TamperKind.DATE_TIME

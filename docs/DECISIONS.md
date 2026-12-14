@@ -116,6 +116,7 @@ The owner asked for the Rules screens to say more. Added:
 - **Closing a guarded screen:** back (closes a dialog), home, then the block screen says what is protected and until when.
 - **Locking a rule warns when USB debugging is on**, like the cold turkey review (D3).
 - **Pages that grant Unhooked a missing permission stay open** during protection: device admin activation, the usage access switch, the battery dialog and the notification prompt. Each is let through only while that permission is missing, so a permission skipped during setup can still be granted, and these pages can't take anything away. Their phrases are in `tamper.xml` too.
+- **App info pass for restricted settings** (found in the first phone test, Android 17): installs from outside the Play Store must tap "Allow restricted settings" in Unhooked's App info before Android allows device admin or accessibility. App info is guarded, so with the filter on, device admin could never be activated. The "Greyed out, or Restricted setting?" hint (now on the accessibility and device admin pages) opens App info and starts a 2-minute pass, held in memory only. During it, and only while that permission is still missing, pages about Unhooked stay open; dialogs about it (uninstall, force stop, clear storage) are still closed. Android's "Allow restricted settings" item and "Restricted setting" dialog are grant phrases for device admin.
 
 ## Emergency exits (Phase 9)
 

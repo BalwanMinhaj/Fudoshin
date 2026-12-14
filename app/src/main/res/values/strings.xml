@@ -67,8 +67,8 @@
     <string name="disclosure_accessibility_uses">Unhooked uses Android\'s Accessibility service. It reads which app is on screen, and the text on Settings and browser screens.</string>
     <string name="disclosure_accessibility_why">This is how Unhooked blocks apps when a limit is reached. It also stops its own protection from being turned off or uninstalled while it\'s active.</string>
     <string name="disclosure_accessibility_next">On the next screen, turn on Unhooked.</string>
-    <string name="disclosure_restricted_title">Is the switch greyed out?</string>
-    <string name="disclosure_restricted_body">If Unhooked wasn\'t installed from the Play Store, Android may lock this setting. Open App info, tap ⋮ in the top corner, then \"Allow restricted settings\". Then try again.</string>
+    <string name="disclosure_restricted_title">Greyed out, or \"Restricted setting\"?</string>
+    <string name="disclosure_restricted_body">If Unhooked wasn\'t installed from the Play Store, Android may lock this setting. Open App info, tap ⋮ in the top corner, then \"Allow restricted settings\". Then come back and try again. While protection is on, App info only stays open when you use this button, for 2 minutes.</string>
     <string name="disclosure_open_app_info">Open App info</string>
 
     <string name="disclosure_usage_title">Allow Unhooked to measure screen time</string>

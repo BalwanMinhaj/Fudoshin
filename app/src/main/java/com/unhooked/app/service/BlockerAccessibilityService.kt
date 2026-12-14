@@ -22,6 +22,8 @@ import com.unhooked.app.domain.tamper.TamperRules
 import com.unhooked.app.domain.tamper.WindowSource
 import com.unhooked.app.service.enforcement.Enforcer
 import com.unhooked.app.service.permissions.PermissionChecker
+import com.unhooked.app.service.permissions.PermissionKind
+import com.unhooked.app.service.tamper.AppInfoPass
 import com.unhooked.app.service.tamper.ScreenReader
 import com.unhooked.app.ui.block.BlockActivity
 import dagger.hilt.android.AndroidEntryPoint
@@ -46,6 +48,7 @@ class BlockerAccessibilityService : AccessibilityService() {
 
     @Inject lateinit var enforcer: Enforcer
     @Inject lateinit var permissions: PermissionChecker
+    @Inject lateinit var appInfoPass: AppInfoPass
 
     private var scope: CoroutineScope? = null
     private val handler = Handler(Looper.getMainLooper())
@@ -58,8 +61,8 @@ class BlockerAccessibilityService : AccessibilityService() {
     private val phrases by lazy { ScreenReader.phrases(this) }
     private val protectedPackages by lazy { ScreenReader.protectedPackages(this) }
     private val grantPhrasesByKind by lazy { ScreenReader.grantPhrases(this) }
-    private var grantPhrases: List<String> = emptyList()
-    private var grantPhrasesAt = 0L
+    private var missing: Set<PermissionKind> = emptySet()
+    private var missingAt = 0L
 
     private val packageChanges = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -190,6 +193,9 @@ class BlockerAccessibilityService : AccessibilityService() {
         if (!protection.tamperGuardActive) return false
         val system = enforcer.systemPackages() ?: return false
         val filterBroken = enforcer.filterStatus().let { it == FilterStatus.OFF || it == FilterStatus.WRONG_HOST }
+        val missing = missingPermissions()
+        val grantPhrases = missing.flatMap { grantPhrasesByKind[it].orEmpty() }
+        val appInfoOpen = appInfoPass.isOpen(missing)
         for ((root, title) in appWindowRoots()) {
             val pkg = root.packageName?.toString() ?: continue
             if (pkg == packageName || pkg in system.neverBlock) continue
@@ -203,7 +209,7 @@ class BlockerAccessibilityService : AccessibilityService() {
             } catch (_: RuntimeException) {
                 continue
             }
-            val kind = TamperRules.check(source, title, texts, appLabel, protection, filterBroken, phrases, missingGrantPhrases())
+            val kind = TamperRules.check(source, title, texts, appLabel, protection, filterBroken, phrases, grantPhrases, appInfoOpen)
                 ?: continue
             closeGuarded(pkg, kind, protection.strictActive)
             return true
@@ -211,14 +217,14 @@ class BlockerAccessibilityService : AccessibilityService() {
         return false
     }
 
-    /** Phrases of grant pages for permissions still missing; re-read every few seconds. */
-    private fun missingGrantPhrases(): List<String> {
+    /** Permissions Unhooked doesn't have yet; re-read every few seconds. */
+    private fun missingPermissions(): Set<PermissionKind> {
         val now = SystemClock.elapsedRealtime()
-        if (now - grantPhrasesAt > GRANT_CHECK_MS || grantPhrasesAt == 0L) {
-            grantPhrases = permissions.missingNow().flatMap { grantPhrasesByKind[it].orEmpty() }
-            grantPhrasesAt = now
+        if (now - missingAt > GRANT_CHECK_MS || missingAt == 0L) {
+            missing = permissions.missingNow()
+            missingAt = now
         }
-        return grantPhrases
+        return missing
     }
 
     /** Every app window's root with its title, the focused one first. */
