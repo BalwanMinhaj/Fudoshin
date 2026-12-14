@@ -19,7 +19,7 @@
     </string-array>
 
     <!--
-        Android's pages that grant Unhooked a permission. Each stays open while that permission is
+        Android's pages that grant Fudoshin a permission. Each stays open while that permission is
         missing, so it can be granted during protection; they can't take anything away.
     -->
     <string-array name="tamper_grant_device_admin">
@@ -71,7 +71,7 @@
     </string-array>
 
     <!--
-        Apps whose screens can change Unhooked or its protection (spec §7.3), including common
+        Apps whose screens can change Fudoshin or its protection (spec §7.3), including common
         Samsung, Xiaomi and OnePlus/OPPO equivalents. Package names, not translatable.
     -->
     <string-array name="tamper_protected_packages" translatable="false" tools:ignore="MissingTranslation">

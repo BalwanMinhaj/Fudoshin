@@ -20,5 +20,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Unhooked"
+rootProject.name = "Fudoshin"
 include(":app")

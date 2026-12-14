@@ -11,12 +11,12 @@ Two levels of protection now exist:
 | State | Defined as | What it guards |
 |---|---|---|
 | `strictProtectionActive` | a cold turkey **or** a locked rule is active (the spec's `protectionActive`) | everything in the filter guard, plus the date & time settings. The filter can't be turned off, and its 24h countdown can't start. |
-| `filterGuardActive` | the adult filter is on **and** its 24h turn-off countdown hasn't finished | Unhooked's own pages (app info, uninstall, force stop, device admin, its accessibility toggle), the Private DNS dialog, browser secure-DNS settings, and Developer options |
+| `filterGuardActive` | the adult filter is on **and** its 24h turn-off countdown hasn't finished | Fudoshin's own pages (app info, uninstall, force stop, device admin, its accessibility toggle), the Private DNS dialog, browser secure-DNS settings, and Developer options |
 
 `tamperGuardActive = strictProtectionActive || filterGuardActive`. Device admin stays active while `tamperGuardActive` is true.
 
 - The only way out of the filter guard is **Turn off filter**, then waiting 24 hours. When the countdown ends and no strict protection is active, the guard is released. The app then tells the user they can change Private DNS or uninstall.
-- The filter setup screen says so plainly: "While the filter is on, uninstalling Unhooked takes 24 hours."
+- The filter setup screen says so plainly: "While the filter is on, uninstalling Fudoshin takes 24 hours."
 - Spec §9, "uninstalling while protection is off is allowed", now means: while neither strict protection nor the filter guard is active.
 
 ## D2. "Stricter" means the new rule covers the old one
@@ -32,7 +32,7 @@ Comparing lengths isn't enough. Moving a 22:00–07:00 block to 08:00–18:00 ma
 
 ## D3. Tamper protection: narrower matching, more coverage, stated honestly
 
-- **Match only pages about Unhooked**, using the page heading/title or a dialog that names Unhooked. Don't block every Settings screen that merely lists it. This keeps the Accessibility list, which TalkBack users need, and the Apps list usable.
+- **Match only pages about Fudoshin**, using the page heading/title or a dialog that names Fudoshin. Don't block every Settings screen that merely lists it. This keeps the Accessibility list, which TalkBack users need, and the Apps list usable.
 - **Guard Developer options**, including USB debugging and Wireless debugging, while `tamperGuardActive`.
 - **Warn before starting** a cold turkey, a locked rule or the filter if USB debugging is already on.
 - **"How protection works" states the known limits:** safe mode, ADB (if debugging was already on), and factory reset can get past protection. No app can fully prevent these. The page also covers networks that block DNS-over-TLS (port 853), which have no internet while the filter is on (mobile data still works), and that work profiles aren't supported.
@@ -41,9 +41,9 @@ Comparing lengths isn't enough. Moving a 22:00–07:00 block to 08:00–18:00 ma
 
 - Foreground detection checks **all interactive windows** (`flagRetrieveInteractiveWindows`), not only `rootInActiveWindow`, so both halves of a split screen and picture-in-picture are covered.
 - The guard phrases live in string resources, backed by Settings view IDs or activity class names where those are reliable, so other languages and phone brands still work.
-- The manifest declares **no `INTERNET` permission**, so anyone can verify that Unhooked makes no network calls.
+- The manifest declares **no `INTERNET` permission**, so anyone can verify that Fudoshin makes no network calls.
 - It does declare `ACCESS_NETWORK_STATE`, which Android requires before an app can read whether Private DNS is on and which hostname it uses (§7.4). It only reads connection state and doesn't allow any network access.
-- Accessibility setup opens the Accessibility list, not the service's own page: that page's intent action isn't in the public SDK. On Pixel and AOSP Settings, an extra makes the list scroll to and highlight Unhooked.
+- Accessibility setup opens the Accessibility list, not the service's own page: that page's intent action isn't in the public SDK. On Pixel and AOSP Settings, an extra makes the list scroll to and highlight Fudoshin.
 - Material 3 Expressive APIs that are still experimental are opted into in one place (the Gradle compiler options).
 
 ### Data model refinements (spec §7.6, §8)
@@ -60,13 +60,13 @@ Comparing lengths isn't enough. Moving a 22:00–07:00 block to 08:00–18:00 ma
 
 These fill gaps the spec leaves open. None changes a **[DECIDED]** item.
 
-- **Locking asks for confirmation.** Saving with "Lock this rule" on shows a dialog with the end date, saying the rule can't be deleted, paused or loosened, and that Unhooked can't be uninstalled until then.
+- **Locking asks for confirmation.** Saving with "Lock this rule" on shows a dialog with the end date, saying the rule can't be deleted, paused or loosened, and that Fudoshin can't be uninstalled until then.
 - **Lock length:** 1–30 days per save. A locked rule's lock can be extended later, which counts as stricter.
 - **Requiring the adult filter before locking** (§7.4, "a locked rule can't be started while the filter is OFF") comes in Phase 7, as §13 schedules it.
 - **"Show system apps"** hides apps that came with the phone and were never updated. System apps the user opened in the past week (from Usage access) always show, so a preinstalled YouTube isn't hidden. The home screen, System UI, the keyboard, the dialer, and emergency and call screens are never listed, because they're never blocked.
-- **Today card:** each app's time is the larger of Unhooked's own count (from Phase 5) and Android's usage records. Either can miss time, and neither adds any.
+- **Today card:** each app's time is the larger of Fudoshin's own count (from Phase 5) and Android's usage records. Either can miss time, and neither adds any.
 - **Rule names** default to the apps' names ("Instagram, YouTube +2"). The user can type their own.
-- **UI tests** run through AndroidX Test Orchestrator with `clearPackageData`, so each test starts from a fresh install. They wipe Unhooked's data on the device they run on.
+- **UI tests** run through AndroidX Test Orchestrator with `clearPackageData`, so each test starts from a fresh install. They wipe Fudoshin's data on the device they run on.
 
 ## More informative Rules (2026-12-14)
 
@@ -77,13 +77,13 @@ The owner asked for the Rules screens to say more. Added:
 - **Lock time left** on locked cards ("Locked · 6 d 4 h left · until …").
 - **"How rules work"**, a foldable card on the Rules tab (open on the empty screen).
 - **In the editor**: an example under each rule type, the rule in plain words while configuring and before saving ("Instagram and YouTube are blocked from 22:00 to 07:00 the next day, every day."), and, when locking, what a lock still allows and what it doesn't.
-- Card usage is the same merged "today" figure Home shows (Unhooked's count and Android's, larger per app).
+- Card usage is the same merged "today" figure Home shows (Fudoshin's count and Android's, larger per app).
 
 ## Blocking and usage tracking (Phase 5)
 
 - **One place decides.** `Enforcer` keeps rules, the cold turkey and settings in memory and asks `PolicyEngine`. The accessibility service checks on window changes (content changes throttled to 700 ms) and on a 2-second tick, so a limit running out or a schedule starting blocks the app mid-session.
 - **Split screen:** every app window on screen is checked, not only the focused one. Only the focused app's time is counted.
-- **Usage for blocking** is the same figure the screens show: Unhooked's own count (2-second ticks, saved every 10 s, apps that appear in a rule) or Android's usage records (refreshed every minute while the screen is on), whichever is larger. So a rule added in the afternoon knows about the morning's use. Usage is kept for 30 days.
+- **Usage for blocking** is the same figure the screens show: Fudoshin's own count (2-second ticks, saved every 10 s, apps that appear in a rule) or Android's usage records (refreshed every minute while the screen is on), whichever is larger. So a rule added in the afternoon knows about the morning's use. Usage is kept for 30 days.
 - **"5 minutes left" warning:** once per rule per day, by notification. Limits of 5 minutes or less get none, since the warning would arrive at once.
 - **Countdowns** (locks, cold turkey, the filter's 24h delay) are saved every minute while the service runs, and after a reboot or app update by `BootReceiver`.
 - **No `ProtectionForegroundService`.** A bound accessibility service already keeps the process alive, so the optional ongoing notification isn't added. It can be added later if a phone brand proves otherwise.
@@ -108,15 +108,15 @@ The owner asked for the Rules screens to say more. Added:
 
 ## Tamper protection (Phase 8)
 
-- **What's guarded, and when** (D1): with any protection (`tamperGuardActive`): pages about Unhooked, the Private DNS dialog, browser secure-DNS settings and Developer options (USB / wireless debugging). With a cold turkey or locked rule (`strictActive`) also date & time.
-- **Pages about Unhooked** (D3) are windows from the protected apps (Settings, package installer, permission controller, Play Store, Files, Digital Wellbeing, and common Samsung / Xiaomi / OnePlus equivalents) that name Unhooked in the window title, a heading, or a dialog, or name it and show a single-app button such as "Force stop" or "Uninstall". Lists that merely include Unhooked (Accessibility, All apps, Settings search results) stay usable.
+- **What's guarded, and when** (D1): with any protection (`tamperGuardActive`): pages about Fudoshin, the Private DNS dialog, browser secure-DNS settings and Developer options (USB / wireless debugging). With a cold turkey or locked rule (`strictActive`) also date & time.
+- **Pages about Fudoshin** (D3) are windows from the protected apps (Settings, package installer, permission controller, Play Store, Files, Digital Wellbeing, and common Samsung / Xiaomi / OnePlus equivalents) that name Fudoshin in the window title, a heading, or a dialog, or name it and show a single-app button such as "Force stop" or "Uninstall". Lists that merely include Fudoshin (Accessibility, All apps, Settings search results) stay usable.
 - **Phrases and packages are resources** (`res/values/tamper.xml`) so other languages and phone brands can be added without code changes. Matching ignores case; the single-app buttons must match exactly.
-- **Browsers:** only their own settings screens are read. Web page content (WebView subtrees) is skipped, so an article about "DNS over HTTPS" isn't blocked and Unhooked never reads what you browse.
+- **Browsers:** only their own settings screens are read. Web page content (WebView subtrees) is skipped, so an article about "DNS over HTTPS" isn't blocked and Fudoshin never reads what you browse.
 - **The Private DNS dialog stays open while the filter is broken** (off or a different hostname), so it can be fixed. Browsers are blocked and a high-priority notification shows until it is ("Adult filter is off. Tap to fix." opens the filter screen).
 - **Closing a guarded screen:** back (closes a dialog), home, then the block screen says what is protected and until when.
 - **Locking a rule warns when USB debugging is on**, like the cold turkey review (D3).
-- **Pages that grant Unhooked a missing permission stay open** during protection: device admin activation, the usage access switch, the battery dialog and the notification prompt. Each is let through only while that permission is missing, so a permission skipped during setup can still be granted, and these pages can't take anything away. Their phrases are in `tamper.xml` too.
-- **App info pass for restricted settings** (found in the first phone test, Android 17): installs from outside the Play Store must tap "Allow restricted settings" in Unhooked's App info before Android allows device admin or accessibility. App info is guarded, so with the filter on, device admin could never be activated. The "Greyed out, or Restricted setting?" hint (now on the accessibility and device admin pages) opens App info and starts a 2-minute pass, held in memory only. During it, and only while that permission is still missing, pages about Unhooked stay open; dialogs about it (uninstall, force stop, clear storage) are still closed. Android's "Allow restricted settings" item and "Restricted setting" dialog are grant phrases for device admin.
+- **Pages that grant Fudoshin a missing permission stay open** during protection: device admin activation, the usage access switch, the battery dialog and the notification prompt. Each is let through only while that permission is missing, so a permission skipped during setup can still be granted, and these pages can't take anything away. Their phrases are in `tamper.xml` too.
+- **App info pass for restricted settings** (found in the first phone test, Android 17): installs from outside the Play Store must tap "Allow restricted settings" in Fudoshin's App info before Android allows device admin or accessibility. App info is guarded, so with the filter on, device admin could never be activated. The "Greyed out, or Restricted setting?" hint (now on the accessibility and device admin pages) opens App info and starts a 2-minute pass, held in memory only. During it, and only while that permission is still missing, pages about Fudoshin stay open; dialogs about it (uninstall, force stop, clear storage) are still closed. Android's "Allow restricted settings" item and "Restricted setting" dialog are grant phrases for device admin.
 
 ## Emergency exits (Phase 9)
 
@@ -132,3 +132,11 @@ The owner asked for the Rules screens to say more. Added:
 - **Privacy wording is exact:** while protection is on, the service reads Settings screens and browsers' own controls, including the address bar. It doesn't read web pages or other apps.
 - **Release builds** use R8 with resource shrinking (3.9 MB unsigned APK). Room, Hilt and kotlinx.serialization bring their own keep rules; none were needed beyond keeping line numbers.
 - **README.md** covers building, testing (UI tests clear app data), release, phone setup, and the "Allow restricted settings" step for APKs installed from a file.
+
+## Renamed to Fudoshin (2026-12-14)
+
+The spec's name, Unhooked, was too crowded, so the app is now **Fudoshin** (不動心, Japanese for "immovable mind"). The app ID is `com.fudoshin.app` and the code package matches. Wherever docs/SPEC.md says Unhooked or `com.unhooked.app`, read Fudoshin and `com.fudoshin.app`. The spec itself is kept as written.
+
+- A first trademark check (WIPO Global Brand Database, 2026-12-14) found no "Fudoshin" mark for software in the EU, Germany, the UK or the US. In Japan, 不動心 is registered for software (class 9), so leave Japan out if the app is ever published.
+- A distinctive name also helps tamper protection, which finds pages about the app by its name on screen.
+- The welcome screen explains what the name means.

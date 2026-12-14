@@ -1,22 +1,22 @@
-# Testing Unhooked on a phone
+# Testing Fudoshin on a phone
 
 None of this has run on a real device yet, so expect rough edges. Go in this order: each part builds on the one before it.
 
 ## 0. Read first: protection is real
 
-Turning on the adult filter, starting a cold turkey, or locking a rule **really locks things**: the Private DNS setting, Unhooked's app info and uninstalling. That lasts at least 24 hours (filter), 1 hour (shortest cold turkey) or 1 day (shortest lock). Do parts 1 to 4 first; they don't lock anything.
+Turning on the adult filter, starting a cold turkey, or locking a rule **really locks things**: the Private DNS setting, Fudoshin's app info and uninstalling. That lasts at least 24 hours (filter), 1 hour (shortest cold turkey) or 1 day (shortest lock). Do parts 1 to 4 first; they don't lock anything.
 
 **Way out while testing.** This works for builds installed with Android Studio's Run button, while USB or wireless debugging is still connected:
 
 ```powershell
-adb shell dpm remove-active-admin com.unhooked.app/.service.UnhookedDeviceAdminReceiver
+adb shell dpm remove-active-admin com.fudoshin.app/.service.FudoshinDeviceAdminReceiver
 ```
 
 ```powershell
-adb uninstall com.unhooked.app
+adb uninstall com.fudoshin.app
 ```
 
-Developer options are guarded during protection, so you can't turn debugging back on once it's off. If debugging disconnects, use safe mode: restart into safe mode, go to Settings → Security → Device admin apps, turn off Unhooked, then uninstall it.
+Developer options are guarded during protection, so you can't turn debugging back on once it's off. If debugging disconnects, use safe mode: restart into safe mode, go to Settings → Security → Device admin apps, turn off Fudoshin, then uninstall it.
 
 Emergency exits used while testing count against the real monthly limit until you uninstall.
 
@@ -24,6 +24,7 @@ Emergency exits used while testing count against the real monthly limit until yo
 
 1. In Android Studio, pick your phone and press **Run**.
 2. Go through Welcome → How it works → Permissions. Grant Accessibility, Usage access and Device admin; Notifications and Battery are optional. **Skip the adult filter for now.**
+   - If Android says **"Restricted setting"** or the switch is greyed out ("Controlled by admin"), that's Android's lock on apps from outside the Play Store. On the permission's page, tap **Open App info** on the "Greyed out, or Restricted setting?" card, then **⋮ → Allow restricted settings**, and come back and try again.
 3. ✅ Home has no "Protection is off" banner. The chips show "Adult filter off" and "2 exits left".
 
 ## 2. Rules
@@ -60,7 +61,7 @@ Settings → **How protection works**, **Privacy** and **Open-source licenses**.
    - ✅ The chip shows "Adult filter on".
 2. Try each of these:
    - the Private DNS dialog
-   - Unhooked's App info, Uninstall and Force stop
+   - Fudoshin's App info, Uninstall and Force stop
    - its Accessibility page
    - Developer options
    - Chrome → Settings → Privacy → Use secure DNS
@@ -112,10 +113,10 @@ Edit a rule, turn on the lock and pick 1 day.
 ./gradlew connectedDebugAndroidTest
 ```
 
-The second one **clears Unhooked's data** and needs protection to be off (no device admin), so run it before setting the app up for real, or on another device.
+The second one **clears Fudoshin's data** and needs protection to be off (no device admin), so run it before setting the app up for real, or on another device.
 
 ## If something breaks
 
-In Logcat, filter by `package:com.unhooked.app`. Send the stack trace or a screenshot.
+In Logcat, filter by `package:com.fudoshin.app`. Send the stack trace or a screenshot.
 
 Tamper protection matches English Settings text on Pixel and AOSP. Other brands or languages may need more phrases in `app/src/main/res/values/tamper.xml`.

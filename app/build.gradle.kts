@@ -7,7 +7,7 @@ plugins {
 }
 
 android {
-    namespace = "com.unhooked.app"
+    namespace = "com.fudoshin.app"
     compileSdk {
         version = release(37) {
             minorApiLevel = 2
@@ -15,7 +15,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.unhooked.app"
+        applicationId = "com.fudoshin.app"
         minSdk = 29
         targetSdk = 37
         versionCode = 1

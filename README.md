@@ -1,6 +1,6 @@
-# Unhooked
+# Fudoshin
 
-A free, private Android app that blocks compulsive phone use. Unhooked makes no network requests, has no accounts, ads or analytics, and doesn't even request the internet permission.
+A free, private Android app that blocks compulsive phone use. Fudoshin makes no network requests, has no accounts, ads or analytics, and doesn't even request the internet permission.
 
 - **Rules:** daily time limits, scheduled blocks, and allowed windows for any apps. Rules can be locked for days so they can only get stricter.
 - **Cold turkey:** block chosen apps (or everything except chosen apps) for 15 minutes to 30 days. It can't be stopped early, only extended.
@@ -30,7 +30,7 @@ From a terminal (use the JDK bundled with Android Studio as `JAVA_HOME`):
 ./gradlew connectedDebugAndroidTest  # UI tests on a connected device
 ```
 
-**The UI tests clear Unhooked's data** on the device they run on (each test starts from a fresh install). Don't run them on a phone where you rely on Unhooked.
+**The UI tests clear Fudoshin's data** on the device they run on (each test starts from a fresh install). Don't run them on a phone where you rely on Fudoshin.
 
 ### Release build
 
@@ -42,7 +42,7 @@ Release builds use R8 (`isMinifyEnabled` and `isShrinkResources`). Room, Hilt an
 
 ## Setting up on a phone
 
-Unhooked walks through this on first launch. It needs:
+Fudoshin walks through this on first launch. It needs:
 
 | Permission | Why |
 |---|---|
@@ -53,12 +53,12 @@ Unhooked walks through this on first launch. It needs:
 | Battery (optional) | Keeps Android from stopping blocking in the background. |
 | Adult filter (optional) | Set Private DNS to `family-filter-dns.cleanbrowsing.org`. Needed before starting a cold turkey or locking a rule. |
 
-If you install the APK from a file on Android 13 or later, Android blocks the Accessibility switch at first. Open **Settings → Apps → Unhooked → ⋮ → Allow restricted settings**, then turn it on. Installing from Android Studio or a store doesn't need this.
+On Android 13 or later, an install from outside the Play Store can have its Accessibility and device admin switches blocked at first. On Android 17 this includes installs from Android Studio. Use the "Greyed out, or Restricted setting?" card on Fudoshin's permission page: it opens **App info**, where you tap **⋮ → Allow restricted settings**, then turn the switch on.
 
 ## Project layout
 
 ```
-app/src/main/java/com/unhooked/app/
+app/src/main/java/com/fudoshin/app/
   domain/      pure Kotlin: rules, weekly masks, countdowns, policy engine, tamper matching
   data/        Room database, DataStore settings, repositories and managers
   service/     accessibility service, enforcement loop, notifications, device admin, boot

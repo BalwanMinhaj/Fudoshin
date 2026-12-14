@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Unhooked</string>
+    <string name="app_name">Fudoshin</string>
 
     <!-- Common -->
     <string name="action_back">Back</string>
@@ -14,7 +14,8 @@
 
     <!-- Onboarding -->
     <string name="onboarding_welcome_title">Take back your time</string>
-    <string name="onboarding_welcome_body">Unhooked helps you use your phone on purpose. It\'s free, works offline, and keeps everything on your phone.</string>
+    <string name="onboarding_welcome_name">Fudoshin (不動心) is Japanese for \"immovable mind\": staying steady when something pulls at you.</string>
+    <string name="onboarding_welcome_body">Fudoshin helps you use your phone on purpose. It\'s free, works offline, and keeps everything on your phone.</string>
     <string name="onboarding_get_started">Get started</string>
     <string name="onboarding_how_title">How it works</string>
     <string name="onboarding_how_rules_title">Set rules</string>
@@ -22,11 +23,11 @@
     <string name="onboarding_how_cold_turkey_title">Go cold turkey</string>
     <string name="onboarding_how_cold_turkey_body">Block apps for hours or days. Once it starts, it can\'t be stopped.</string>
     <string name="onboarding_how_protect_title">Stay protected</string>
-    <string name="onboarding_how_protect_body">An adult filter works in every browser. While protection is on, Unhooked can\'t be removed. You get 2 emergency exits a month.</string>
+    <string name="onboarding_how_protect_body">An adult filter works in every browser. While protection is on, Fudoshin can\'t be removed. You get 2 emergency exits a month.</string>
     <string name="onboarding_done_title">You\'re all set</string>
     <string name="onboarding_done_body">Start with one rule, or try a short cold turkey. You\'ve got this.</string>
     <string name="onboarding_done_missing">Some protection is still off. You can finish setup anytime in Settings.</string>
-    <string name="onboarding_done_button">Go to Unhooked</string>
+    <string name="onboarding_done_button">Go to Fudoshin</string>
 
     <!-- Permissions checklist -->
     <string name="permissions_title">Set up protection</string>
@@ -54,52 +55,52 @@
     <string name="perm_battery_short">Keep protection running</string>
 
     <!-- Disclosures (spec §6: shown before every system prompt) -->
-    <string name="disclosure_uses_title">What Unhooked uses</string>
+    <string name="disclosure_uses_title">What Fudoshin uses</string>
     <string name="disclosure_why_title">Why</string>
     <string name="disclosure_privacy_title">Your privacy</string>
-    <string name="disclosure_privacy_body">Everything stays on your phone. Unhooked has no internet access, no account and no analytics.</string>
+    <string name="disclosure_privacy_body">Everything stays on your phone. Fudoshin has no internet access, no account and no analytics.</string>
     <string name="disclosure_next_title">Next</string>
     <string name="disclosure_agree">Agree &amp; continue</string>
     <string name="disclosure_not_now">Not now</string>
     <string name="disclosure_already_on">This is on. Thank you.</string>
 
-    <string name="disclosure_accessibility_title">Allow Unhooked to see which app is open</string>
-    <string name="disclosure_accessibility_uses">Unhooked uses Android\'s Accessibility service. It reads which app is on screen, and the text on Settings and browser screens.</string>
-    <string name="disclosure_accessibility_why">This is how Unhooked blocks apps when a limit is reached. It also stops its own protection from being turned off or uninstalled while it\'s active.</string>
-    <string name="disclosure_accessibility_next">On the next screen, turn on Unhooked.</string>
+    <string name="disclosure_accessibility_title">Allow Fudoshin to see which app is open</string>
+    <string name="disclosure_accessibility_uses">Fudoshin uses Android\'s Accessibility service. It reads which app is on screen, and the text on Settings and browser screens.</string>
+    <string name="disclosure_accessibility_why">This is how Fudoshin blocks apps when a limit is reached. It also stops its own protection from being turned off or uninstalled while it\'s active.</string>
+    <string name="disclosure_accessibility_next">On the next screen, turn on Fudoshin.</string>
     <string name="disclosure_restricted_title">Greyed out, or \"Restricted setting\"?</string>
-    <string name="disclosure_restricted_body">If Unhooked wasn\'t installed from the Play Store, Android may lock this setting. Open App info, tap ⋮ in the top corner, then \"Allow restricted settings\". Then come back and try again. While protection is on, App info only stays open when you use this button, for 2 minutes.</string>
+    <string name="disclosure_restricted_body">If Fudoshin wasn\'t installed from the Play Store, Android may lock this setting. Open App info, tap ⋮ in the top corner, then \"Allow restricted settings\". Then come back and try again. While protection is on, App info only stays open when you use this button, for 2 minutes.</string>
     <string name="disclosure_open_app_info">Open App info</string>
 
-    <string name="disclosure_usage_title">Allow Unhooked to measure screen time</string>
-    <string name="disclosure_usage_uses">Unhooked uses Usage access to read how long each app has been open.</string>
+    <string name="disclosure_usage_title">Allow Fudoshin to measure screen time</string>
+    <string name="disclosure_usage_uses">Fudoshin uses Usage access to read how long each app has been open.</string>
     <string name="disclosure_usage_why">This powers your daily limits and the Today card.</string>
-    <string name="disclosure_usage_next">On the next screen, find Unhooked and turn on \"Permit usage access\".</string>
+    <string name="disclosure_usage_next">On the next screen, find Fudoshin and turn on \"Permit usage access\".</string>
 
-    <string name="disclosure_admin_title">Let Unhooked prevent uninstalling</string>
-    <string name="disclosure_admin_uses">Unhooked becomes a device admin. It uses no admin powers: it can\'t see your data, lock your phone or erase anything.</string>
-    <string name="disclosure_admin_why">While a cold turkey, a locked rule or the adult filter is on, Unhooked can\'t be uninstalled. When protection is off, you can remove it anytime.</string>
+    <string name="disclosure_admin_title">Let Fudoshin prevent uninstalling</string>
+    <string name="disclosure_admin_uses">Fudoshin becomes a device admin. It uses no admin powers: it can\'t see your data, lock your phone or erase anything.</string>
+    <string name="disclosure_admin_why">While a cold turkey, a locked rule or the adult filter is on, Fudoshin can\'t be uninstalled. When protection is off, you can remove it anytime.</string>
     <string name="disclosure_admin_next">On the next screen, tap \"Activate\".</string>
-    <string name="device_admin_explanation">Unhooked uses this only to stop itself from being uninstalled while your protection is on. It uses no other admin powers.</string>
-    <string name="device_admin_description">Prevents uninstalling Unhooked while protection is on.</string>
-    <string name="device_admin_disable_warning">Unhooked\'s protection will stop working.</string>
+    <string name="device_admin_explanation">Fudoshin uses this only to stop itself from being uninstalled while your protection is on. It uses no other admin powers.</string>
+    <string name="device_admin_description">Prevents uninstalling Fudoshin while protection is on.</string>
+    <string name="device_admin_disable_warning">Fudoshin\'s protection will stop working.</string>
 
     <string name="disclosure_notifications_title">Allow notifications</string>
-    <string name="disclosure_notifications_uses">Unhooked shows notifications on this phone only.</string>
+    <string name="disclosure_notifications_uses">Fudoshin shows notifications on this phone only.</string>
     <string name="disclosure_notifications_why">You\'ll get a heads-up when 5 minutes are left, and a quiet notification while protection is on.</string>
     <string name="disclosure_notifications_next">Android will ask you to allow notifications.</string>
     <string name="disclosure_notifications_denied">Notifications are off. You can turn them on in Settings.</string>
     <string name="disclosure_open_settings">Open settings</string>
 
     <string name="disclosure_battery_title">Keep protection running</string>
-    <string name="disclosure_battery_uses">Unhooked asks Android not to pause it to save battery.</string>
-    <string name="disclosure_battery_why">Some phones stop apps in the background, and your limits would stop working. Unhooked uses very little battery.</string>
+    <string name="disclosure_battery_uses">Fudoshin asks Android not to pause it to save battery.</string>
+    <string name="disclosure_battery_why">Some phones stop apps in the background, and your limits would stop working. Fudoshin uses very little battery.</string>
     <string name="disclosure_battery_next">On the next screen, tap \"Allow\".</string>
 
     <!-- Adult filter setup (spec §7.4) -->
     <string name="filter_title">Turn on the adult filter</string>
     <string name="filter_intro">Android has a built-in setting called Private DNS. Pointing it to CleanBrowsing\'s free Family filter blocks adult sites in every browser and app, and turns on SafeSearch for Google, Bing and YouTube.</string>
-    <string name="filter_speed_note">Android handles it, so your internet stays as fast as before. Unhooked doesn\'t see your browsing.</string>
+    <string name="filter_speed_note">Android handles it, so your internet stays as fast as before. Fudoshin doesn\'t see your browsing.</string>
     <string name="filter_hostname_label">Hostname</string>
     <string name="filter_copy">Copy hostname</string>
     <string name="filter_copied">Hostname copied</string>
@@ -113,14 +114,14 @@
     <string name="filter_status_off">Not set up yet</string>
     <string name="filter_status_wrong_host">Private DNS uses a different hostname</string>
     <string name="filter_status_no_network">Connect to the internet to check</string>
-    <string name="filter_guard_note">While the filter is on, turning it off or uninstalling Unhooked takes 24 hours.</string>
+    <string name="filter_guard_note">While the filter is on, turning it off or uninstalling Fudoshin takes 24 hours.</string>
 
     <!-- Accessibility service, shown in Android\'s Accessibility settings -->
     <string name="accessibility_service_summary">Blocks apps when your limits are reached</string>
-    <string name="accessibility_service_description">Unhooked reads which app is on screen and the text on Settings and browser screens. It uses this only to block apps you chose to limit, and to protect its own settings while protection is on. Nothing leaves your phone.</string>
+    <string name="accessibility_service_description">Fudoshin reads which app is on screen and the text on Settings and browser screens. It uses this only to block apps you chose to limit, and to protect its own settings while protection is on. Nothing leaves your phone.</string>
 
     <!-- Home -->
-    <string name="home_title">Unhooked</string>
+    <string name="home_title">Fudoshin</string>
     <string name="home_cold_turkey_idle_title">No cold turkey running</string>
     <string name="home_cold_turkey_idle_body">Block apps for a set time. Once it starts, it can\'t be stopped.</string>
     <string name="home_start_cold_turkey">Start cold turkey</string>
@@ -173,7 +174,7 @@
     <string name="rules_help_window">Allowed window: apps can only be used between two times, and are blocked the rest of the day.</string>
     <string name="rules_help_lock">Locked rules can\'t be deleted, paused or loosened until the lock ends. You can still make them stricter.</string>
     <string name="rules_help_exits">Emergency exits pause all time rules for 15 minutes, twice a month. They never stop a cold turkey.</string>
-    <string name="rules_help_service">Rules only block apps while Unhooked\'s accessibility service is on.</string>
+    <string name="rules_help_service">Rules only block apps while Fudoshin\'s accessibility service is on.</string>
 
     <!-- Rule types -->
     <string name="rule_type_daily_limit">Daily limit</string>
@@ -284,7 +285,7 @@
     <string name="editor_locked_type">Locked rules can\'t change type.</string>
     <string name="editor_locked_app">Locked</string>
     <string name="editor_lock_confirm_title">Lock until %1$s?</string>
-    <string name="editor_lock_confirm_body">Until then, you can\'t delete, pause or loosen this rule, and Unhooked can\'t be uninstalled.</string>
+    <string name="editor_lock_confirm_body">Until then, you can\'t delete, pause or loosen this rule, and Fudoshin can\'t be uninstalled.</string>
     <string name="editor_lock_confirm">Lock</string>
     <string name="editor_delete_confirm_title">Delete this rule?</string>
     <string name="editor_delete_confirm">Delete</string>
@@ -320,7 +321,7 @@
     <string name="settings_adult_filter_summary">Blocks adult sites in every browser and app</string>
     <string name="settings_emergency_exits">Emergency exits</string>
     <string name="settings_permissions">Permissions</string>
-    <string name="settings_permissions_summary">What Unhooked needs to protect you</string>
+    <string name="settings_permissions_summary">What Fudoshin needs to protect you</string>
     <string name="settings_permissions_missing">Some protection is off</string>
     <string name="settings_how_protection_works">How protection works</string>
     <string name="settings_licenses">Open-source licenses</string>
@@ -328,7 +329,7 @@
 
     <!-- Block screen (spec §5.2) -->
     <string name="block_go_home">Go home</string>
-    <string name="block_fix_filter">Open Unhooked</string>
+    <string name="block_fix_filter">Open Fudoshin</string>
     <string name="block_title_limit">Daily limit reached</string>
     <string name="block_body_limit">You\'ve used today\'s time for %1$s. It opens again at %2$s.</string>
     <string name="block_title_schedule">Blocked until %1$s</string>
@@ -354,7 +355,7 @@
     <string name="notify_filter_off_title">Adult filter is off. Tap to fix.</string>
     <string name="notify_filter_off_body">Private DNS isn\'t set to the filter. Browsers stay blocked until it is.</string>
     <string name="notify_filter_released_title">You can now change Private DNS</string>
-    <string name="notify_filter_released_body">The 24-hour delay has ended. Unhooked no longer guards Private DNS.</string>
+    <string name="notify_filter_released_body">The 24-hour delay has ended. Fudoshin no longer guards Private DNS.</string>
     <string name="notify_cold_turkey_done_title">Cold turkey finished</string>
     <string name="notify_cold_turkey_done_body">Well done. Your apps are open again.</string>
 
@@ -367,7 +368,7 @@
     <string name="ct_mode_allowlist">Everything except</string>
     <string name="ct_mode_selected_body">Pick the apps to block. Everything else works as usual.</string>
     <string name="ct_mode_allowlist_body">Every app is blocked except the ones you keep. Good for deep focus.</string>
-    <string name="ct_always_allowed">Always allowed: phone and emergency calls, messages, the keyboard, the home screen and Unhooked.</string>
+    <string name="ct_always_allowed">Always allowed: phone and emergency calls, messages, the keyboard, the home screen and Fudoshin.</string>
     <string name="ct_apps_title_selected">Apps to block</string>
     <string name="ct_apps_title_allowlist">Apps to keep</string>
     <string name="ct_apps_extend_selected">You can add apps. Apps already blocked stay blocked.</string>
@@ -387,7 +388,7 @@
     <string name="ct_review_for">For %1$s</string>
     <string name="ct_review_add">Adds %1$s</string>
     <string name="ct_review_no_stop">You won\'t be able to stop this until %1$s.</string>
-    <string name="ct_review_guarded">Until then, Unhooked\'s settings, uninstalling it, and the date and time settings are blocked. Emergency exits don\'t work on a cold turkey.</string>
+    <string name="ct_review_guarded">Until then, Fudoshin\'s settings, uninstalling it, and the date and time settings are blocked. Emergency exits don\'t work on a cold turkey.</string>
     <string name="ct_review_adb">USB debugging is on. A computer with debugging access could get past protection. Turn it off in Developer options first if you want to be sure.</string>
     <string name="ct_start">Start</string>
     <string name="ct_extend">Extend</string>
@@ -439,10 +440,10 @@
     <string name="filter_first_action">Set up the filter</string>
     <string name="filter_manage_title">Turning it off</string>
     <string name="filter_turn_off">Turn off filter</string>
-    <string name="filter_turn_off_body">Turning the filter off takes 24 hours. Until then Unhooked keeps guarding Private DNS. You can cancel at any time.</string>
+    <string name="filter_turn_off_body">Turning the filter off takes 24 hours. Until then Fudoshin keeps guarding Private DNS. You can cancel at any time.</string>
     <string name="filter_turn_off_blocked">The filter can\'t be turned off during a cold turkey or while a rule is locked.</string>
     <string name="filter_turning_off">Turning off in %1$s</string>
-    <string name="filter_turning_off_body">Until then Unhooked keeps guarding Private DNS. When the time is up you\'ll get a notification, and you can change Private DNS in Settings.</string>
+    <string name="filter_turning_off_body">Until then Fudoshin keeps guarding Private DNS. When the time is up you\'ll get a notification, and you can change Private DNS in Settings.</string>
     <string name="filter_waiting">The 24 hours are up. The filter turns off when your cold turkey or locked rules end.</string>
     <string name="filter_keep_on">Keep the filter on</string>
     <string name="filter_confirm_title">Turn off the adult filter?</string>
@@ -452,13 +453,13 @@
 
     <!-- Guarded screens (spec §7.3) -->
     <string name="tamper_title">This is protected right now</string>
-    <string name="tamper_body_app">Unhooked\'s settings, turning it off and uninstalling it are locked.</string>
+    <string name="tamper_body_app">Fudoshin\'s settings, turning it off and uninstalling it are locked.</string>
     <string name="tamper_body_private_dns">Private DNS keeps the adult filter on, so it can\'t be changed.</string>
     <string name="tamper_body_date_time">Date and time settings are locked, so countdowns and schedules can\'t be skipped.</string>
     <string name="tamper_body_secure_dns">A browser\'s secure DNS setting would get around the adult filter, so it\'s locked.</string>
     <string name="tamper_body_developer">Developer options are locked.</string>
     <string name="tamper_why_strict">This lasts until your cold turkey and locked rules end.</string>
-    <string name="tamper_why_filter">The adult filter is on. Turning it off in Unhooked takes 24 hours.</string>
+    <string name="tamper_why_filter">The adult filter is on. Turning it off in Fudoshin takes 24 hours.</string>
 
     <!-- Emergency exits (spec §3.7) -->
     <string name="exit_dialog_title">Use an emergency exit?</string>
@@ -487,30 +488,30 @@
     <string name="action_close">Close</string>
 
     <!-- How protection works (Settings) -->
-    <string name="settings_how_protection_works_summary">What\'s guarded, and what Unhooked can\'t prevent</string>
+    <string name="settings_how_protection_works_summary">What\'s guarded, and what Fudoshin can\'t prevent</string>
     <string name="how_title">How protection works</string>
     <string name="how_blocking_title">Blocking apps</string>
-    <string name="how_blocking_body">Unhooked uses Android\'s Accessibility service to see which app is on screen. When a rule or a cold turkey blocks it, you go to your home screen and Unhooked says why. While protection is on, it also reads the text of Settings screens and of browsers\' own controls, such as menus and the address bar, to spot the screens listed below. Web pages and other apps aren\'t read. Nothing it sees is stored or sent.</string>
+    <string name="how_blocking_body">Fudoshin uses Android\'s Accessibility service to see which app is on screen. When a rule or a cold turkey blocks it, you go to your home screen and Fudoshin says why. While protection is on, it also reads the text of Settings screens and of browsers\' own controls, such as menus and the address bar, to spot the screens listed below. Web pages and other apps aren\'t read. Nothing it sees is stored or sent.</string>
     <string name="how_on_title">When protection is on</string>
-    <string name="how_on_body">Protection is on while a cold turkey runs, while a rule is locked, and while the adult filter is on, until its 24-hour turn-off finishes. With none of these, you can change or remove Unhooked freely.</string>
+    <string name="how_on_body">Protection is on while a cold turkey runs, while a rule is locked, and while the adult filter is on, until its 24-hour turn-off finishes. With none of these, you can change or remove Fudoshin freely.</string>
     <string name="how_guarded_title">What\'s guarded</string>
     <string name="how_guarded_intro">While protection is on, these screens close as soon as they open:</string>
     <string-array name="how_guarded_items">
-        <item>Unhooked\'s own pages: app info, uninstall, force stop, device admin and its Accessibility switch</item>
+        <item>Fudoshin\'s own pages: app info, uninstall, force stop, device admin and its Accessibility switch</item>
         <item>The Private DNS setting that keeps the adult filter on</item>
         <item>Browsers\' secure DNS settings, which could get around the filter</item>
         <item>Developer options</item>
         <item>During a cold turkey or a locked rule, also the date and time settings</item>
     </string-array>
-    <string name="how_guarded_outro">Lists that only include Unhooked stay usable, such as the Accessibility list TalkBack users need. Phone calls and System UI are never blocked. Countdowns use their own clock, so changing the time doesn\'t shorten them.</string>
+    <string name="how_guarded_outro">Lists that only include Fudoshin stay usable, such as the Accessibility list TalkBack users need. Phone calls and System UI are never blocked. Countdowns use their own clock, so changing the time doesn\'t shorten them.</string>
     <string name="how_filter_title">The adult filter</string>
-    <string name="how_filter_body">The filter is CleanBrowsing\'s free Family filter, set through Android\'s Private DNS. It works in every browser and app, on Wi-Fi and mobile data. Unhooked itself never connects to the internet. If Private DNS is turned off or changed while the filter should be on, browsers are blocked and a notification stays until it\'s fixed.</string>
-    <string name="how_limits_title">What Unhooked can\'t prevent</string>
+    <string name="how_filter_body">The filter is CleanBrowsing\'s free Family filter, set through Android\'s Private DNS. It works in every browser and app, on Wi-Fi and mobile data. Fudoshin itself never connects to the internet. If Private DNS is turned off or changed while the filter should be on, browsers are blocked and a notification stays until it\'s fixed.</string>
+    <string name="how_limits_title">What Fudoshin can\'t prevent</string>
     <string name="how_limits_intro">No app can fully stop someone determined. Being honest about the gaps:</string>
     <string-array name="how_limits_items">
-        <item>Safe mode starts Android without other apps, so Unhooked doesn\'t run there and can be uninstalled.</item>
-        <item>If USB debugging was already on, a computer can remove Unhooked. You\'re warned before protection starts, and Developer options are guarded after.</item>
-        <item>A factory reset removes everything, Unhooked included.</item>
+        <item>Safe mode starts Android without other apps, so Fudoshin doesn\'t run there and can be uninstalled.</item>
+        <item>If USB debugging was already on, a computer can remove Fudoshin. You\'re warned before protection starts, and Developer options are guarded after.</item>
+        <item>A factory reset removes everything, Fudoshin included.</item>
         <item>Some Wi-Fi networks block Private DNS (port 853). While the filter is on, those networks have no internet. Mobile data still works.</item>
         <item>Work profiles and other users on the phone aren\'t covered.</item>
         <item>Android can switch the Accessibility service off, for example after an update. Blocking stops until it\'s back on, and Home shows \"Protection is off\".</item>
@@ -521,19 +522,19 @@
     <string name="settings_privacy_summary">Nothing leaves your phone</string>
     <string name="privacy_title">Privacy</string>
     <string name="privacy_nothing_title">Nothing leaves your phone</string>
-    <string name="privacy_nothing_body">Unhooked has no accounts, ads, analytics or crash reporting. It doesn\'t have Android\'s internet permission, so it can\'t send anything anywhere.</string>
+    <string name="privacy_nothing_body">Fudoshin has no accounts, ads, analytics or crash reporting. It doesn\'t have Android\'s internet permission, so it can\'t send anything anywhere.</string>
     <string name="privacy_kept_title">What\'s kept on your phone</string>
-    <string name="privacy_kept_body">Your rules, cold turkeys, the dates you used emergency exits, and how long you used each app per day. Usage older than 30 days is deleted. Everything is removed when you uninstall Unhooked or clear its storage.</string>
+    <string name="privacy_kept_body">Your rules, cold turkeys, the dates you used emergency exits, and how long you used each app per day. Usage older than 30 days is deleted. Everything is removed when you uninstall Fudoshin or clear its storage.</string>
     <string name="privacy_accessibility_title">What the Accessibility service sees</string>
     <string name="privacy_accessibility_body">Which app is on screen. While protection is on, also the text of Settings screens and browsers\' own controls, such as menus and the address bar, to spot the screens it guards. It\'s checked on the spot and never stored or sent. Web pages and other apps, such as your messages, are never read.</string>
     <string name="privacy_usage_title">Usage access</string>
     <string name="privacy_usage_body">Android\'s usage statistics are used to count how long you used apps today, for daily limits and the Today view on Home.</string>
     <string name="privacy_filter_title">The adult filter</string>
-    <string name="privacy_filter_body">With the filter on, your phone\'s Private DNS setting sends website lookups to CleanBrowsing, which blocks adult sites. That\'s between Android and CleanBrowsing; Unhooked only checks the setting. CleanBrowsing\'s own privacy policy covers what they keep.</string>
+    <string name="privacy_filter_body">With the filter on, your phone\'s Private DNS setting sends website lookups to CleanBrowsing, which blocks adult sites. That\'s between Android and CleanBrowsing; Fudoshin only checks the setting. CleanBrowsing\'s own privacy policy covers what they keep.</string>
 
     <!-- Open-source licenses (Settings) -->
     <string name="licenses_title">Open-source licenses</string>
-    <string name="licenses_intro">Unhooked is built with these open-source libraries.</string>
+    <string name="licenses_intro">Fudoshin is built with these open-source libraries.</string>
     <string name="licenses_apache" translatable="false">Apache License 2.0</string>
     <string name="licenses_show_text">Show license text</string>
     <string name="licenses_hide_text">Hide license text</string>

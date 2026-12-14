@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- No policies: Unhooked only needs to be an active admin so it can't be uninstalled during protection. -->
+<!-- No policies: Fudoshin only needs to be an active admin so it can't be uninstalled during protection. -->
 <device-admin>
     <uses-policies />
 </device-admin>
