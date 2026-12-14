@@ -27,6 +27,7 @@ fun MainShell(
     onOpenPermissions: () -> Unit,
     onOpenAdultFilter: () -> Unit,
     onOpenRule: (ruleId: Long) -> Unit,
+    onOpenColdTurkey: (extend: Boolean) -> Unit,
 ) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
@@ -53,7 +54,11 @@ fun MainShell(
     ) {
         NavHost(navController = navController, startDestination = HomeRoute) {
             composable<HomeRoute> {
-                HomeScreen(onFixPermissions = onOpenPermissions, onOpenAdultFilter = onOpenAdultFilter)
+                HomeScreen(
+                    onFixPermissions = onOpenPermissions,
+                    onOpenAdultFilter = onOpenAdultFilter,
+                    onOpenColdTurkey = onOpenColdTurkey,
+                )
             }
             composable<RulesRoute> { RulesScreen(onOpenRule = onOpenRule) }
             composable<SettingsRoute> {

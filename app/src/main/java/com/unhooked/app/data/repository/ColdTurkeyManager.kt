@@ -1,6 +1,9 @@
 package com.unhooked.app.data.repository
 
+import com.unhooked.app.domain.coldturkey.ColdTurkeyEdits
+import com.unhooked.app.domain.coldturkey.ColdTurkeyOutcome
 import com.unhooked.app.domain.model.ColdTurkey
+import com.unhooked.app.domain.model.ColdTurkeyMode
 import com.unhooked.app.domain.time.TrustedClock
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.sync.Mutex
@@ -32,6 +35,24 @@ class ColdTurkeyManager @Inject constructor(
         if (advanced.isActive) return@withLock false
         repository.clearFinished()
         true
+    }
+
+    /** Starts one (spec §3.5). Checked against what's stored now, under the lock. */
+    suspend fun start(mode: ColdTurkeyMode, packages: Set<String>, durationMs: Long): ColdTurkeyOutcome = mutex.withLock {
+        val stamp = clock.stamp()
+        val current = repository.get()?.let { it.copy(countdown = it.countdown.advance(stamp)) }
+        val outcome = ColdTurkeyEdits.start(current, mode, packages, durationMs, stamp)
+        if (outcome is ColdTurkeyOutcome.Ok) repository.save(outcome.coldTurkey)
+        outcome
+    }
+
+    /** Adds time and apps to the running one. */
+    suspend fun extend(packages: Set<String>, addMs: Long): ColdTurkeyOutcome = mutex.withLock {
+        val stamp = clock.stamp()
+        val current = repository.get()?.let { it.copy(countdown = it.countdown.advance(stamp)) }
+        val outcome = ColdTurkeyEdits.extend(current, packages, addMs)
+        if (outcome is ColdTurkeyOutcome.Ok) repository.save(outcome.coldTurkey)
+        outcome
     }
 
     /** The running cold turkey, counted down to now, or null. */

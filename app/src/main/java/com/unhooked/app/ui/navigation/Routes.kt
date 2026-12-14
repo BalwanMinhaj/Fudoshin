@@ -29,6 +29,9 @@ import kotlinx.serialization.Serializable
 /** Full-screen rule editor. [ruleId] 0 creates a new rule. */
 @Serializable data class RuleEditorRoute(val ruleId: Long = 0)
 
+/** Start a cold turkey, or extend the running one. */
+@Serializable data class ColdTurkeyRoute(val extend: Boolean = false)
+
 // --- Tabs inside MainRoute ---
 
 @Serializable data object HomeRoute

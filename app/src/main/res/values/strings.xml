@@ -358,4 +358,80 @@
     <string name="notify_filter_released_body">The 24-hour delay has ended. Unhooked no longer guards Private DNS.</string>
     <string name="notify_cold_turkey_done_title">Cold turkey finished</string>
     <string name="notify_cold_turkey_done_body">Well done. Your apps are open again.</string>
+
+    <!-- Cold turkey (spec §3.5, §5.2) -->
+    <string name="ct_title_start">Start cold turkey</string>
+    <string name="ct_title_extend">Extend cold turkey</string>
+    <string name="ct_close">Close</string>
+    <string name="ct_mode_title">What do you want to block?</string>
+    <string name="ct_mode_selected">Selected apps</string>
+    <string name="ct_mode_allowlist">Everything except</string>
+    <string name="ct_mode_selected_body">Pick the apps to block. Everything else works as usual.</string>
+    <string name="ct_mode_allowlist_body">Every app is blocked except the ones you keep. Good for deep focus.</string>
+    <string name="ct_always_allowed">Always allowed: phone and emergency calls, messages, the keyboard, the home screen and Unhooked.</string>
+    <string name="ct_apps_title_selected">Apps to block</string>
+    <string name="ct_apps_title_allowlist">Apps to keep</string>
+    <string name="ct_apps_extend_selected">You can add apps. Apps already blocked stay blocked.</string>
+    <string name="ct_apps_extend_allowlist">You can remove apps you kept, which blocks them too. You can\'t keep more.</string>
+    <string name="ct_duration_title">How long?</string>
+    <string name="ct_duration_add_title">Add time</string>
+    <string name="ct_custom">Custom</string>
+    <string name="ct_no_extra_time">No extra time</string>
+    <string name="ct_custom_days">Days: %1$d</string>
+    <string name="ct_custom_hours">Hours: %1$d</string>
+    <string name="ct_ends">Ends %1$s</string>
+    <string name="ct_review_title">Check before you start</string>
+    <string name="ct_review_extend_title">Check before you extend</string>
+    <string name="ct_review_blocks">Blocks %1$s</string>
+    <string name="ct_review_blocks_all">Blocks every app except %1$s and the always-allowed apps</string>
+    <string name="ct_review_blocks_all_none">Blocks every app except the always-allowed apps</string>
+    <string name="ct_review_for">For %1$s</string>
+    <string name="ct_review_add">Adds %1$s</string>
+    <string name="ct_review_no_stop">You won\'t be able to stop this until %1$s.</string>
+    <string name="ct_review_guarded">Until then, Unhooked\'s settings, uninstalling it, and the date and time settings are blocked. Emergency exits don\'t work on a cold turkey.</string>
+    <string name="ct_review_adb">USB debugging is on. A computer with debugging access could get past protection. Turn it off in Developer options first if you want to be sure.</string>
+    <string name="ct_start">Start</string>
+    <string name="ct_extend">Extend</string>
+    <string name="ct_confirm_title">Start cold turkey?</string>
+    <string name="ct_confirm_extend_title">Extend cold turkey?</string>
+    <string name="ct_hold_start">Hold for 5 seconds to start</string>
+    <string name="ct_hold_extend">Hold for 5 seconds to extend</string>
+    <string name="ct_nothing_added">Add time or apps to extend.</string>
+    <string name="hold_keep_holding">Keep holding… %1$d</string>
+    <string name="hold_state_idle">Not started</string>
+    <plurals name="hold_state_seconds">
+        <item quantity="one">%d second left</item>
+        <item quantity="other">%d seconds left</item>
+    </plurals>
+    <string name="hold_action">Start or cancel the 5 second countdown</string>
+    <string name="problem_ct_running">A cold turkey is already running. Only one can run at a time.</string>
+    <string name="problem_ct_not_running">The cold turkey has already ended.</string>
+    <string name="problem_ct_no_apps">Pick at least one app to block.</string>
+    <string name="problem_ct_duration">Pick a time between 15 minutes and 30 days.</string>
+    <string name="problem_ct_apps_removed">Apps already blocked can\'t be unblocked.</string>
+    <string name="problem_ct_allowed_added">You can\'t keep more apps while it runs.</string>
+    <string name="problem_ct_filter_off">Turn on the adult filter first.</string>
+    <plurals name="ct_hours">
+        <item quantity="one">%d hour</item>
+        <item quantity="other">%d hours</item>
+    </plurals>
+    <plurals name="ct_days">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+
+    <!-- Home: running cold turkey -->
+    <string name="home_cold_turkey_active">Cold turkey active</string>
+    <string name="home_cold_turkey_left">%1$s left</string>
+    <string name="home_cold_turkey_ends">Ends %1$s. It can\'t be stopped early.</string>
+    <plurals name="home_cold_turkey_blocking">
+        <item quantity="one">Blocking %d app</item>
+        <item quantity="other">Blocking %d apps</item>
+    </plurals>
+    <plurals name="home_cold_turkey_allowing">
+        <item quantity="one">Blocking everything except %d app you kept</item>
+        <item quantity="other">Blocking everything except %d apps you kept</item>
+    </plurals>
+    <string name="home_cold_turkey_all">Blocking everything except the always-allowed apps</string>
+    <string name="home_extend">Extend</string>
 </resources>

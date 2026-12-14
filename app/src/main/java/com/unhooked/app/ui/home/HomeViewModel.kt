@@ -2,7 +2,10 @@ package com.unhooked.app.ui.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.unhooked.app.data.repository.ColdTurkeyManager
 import com.unhooked.app.data.repository.EmergencyExitRepository
+import com.unhooked.app.domain.coldturkey.ColdTurkeyEdits
+import com.unhooked.app.domain.model.ColdTurkeyMode
 import com.unhooked.app.data.repository.RuleRepository
 import com.unhooked.app.data.repository.UsageRepository
 import com.unhooked.app.domain.exits.EmergencyExits
@@ -34,6 +37,15 @@ data class HomeState(
     val exitsLeft: Int = EmergencyExits.PER_MONTH,
 )
 
+/** The running cold turkey, for the hero card. */
+data class ColdTurkeyCard(
+    val mode: ColdTurkeyMode,
+    val appCount: Int,
+    val remainingMs: Long,
+    val endsAtTrusted: Long,
+    val progress: Float,
+)
+
 data class TodayState(
     val summary: TodaySummary,
     val usageAccess: Boolean,
@@ -48,7 +60,25 @@ class HomeViewModel @Inject constructor(
     private val usage: UsageRepository,
     private val usageStats: UsageStatsReader,
     private val clock: TrustedClock,
+    coldTurkeyManager: ColdTurkeyManager,
 ) : ViewModel() {
+
+    /** Null when no cold turkey is running. */
+    val coldTurkey: StateFlow<ColdTurkeyCard?> = combine(coldTurkeyManager.coldTurkey, everyMinute()) { stored, _ -> stored }
+        .map { stored ->
+            val stamp = clock.stamp()
+            val current = stored?.let { it.copy(countdown = it.countdown.advance(stamp)) }?.takeIf { it.isActive }
+            current?.let {
+                ColdTurkeyCard(
+                    mode = it.mode,
+                    appCount = it.packages.size,
+                    remainingMs = it.countdown.remainingMs,
+                    endsAtTrusted = it.countdown.endsAtTrusted(stamp.trusted),
+                    progress = ColdTurkeyEdits.progress(it, stamp.trusted),
+                )
+            }
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     val state: StateFlow<HomeState> = combine(
         permissions.statuses,

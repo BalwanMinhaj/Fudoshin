@@ -13,6 +13,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.unhooked.app.data.settings.SettingsRepository
 import com.unhooked.app.service.permissions.PermissionKind
+import com.unhooked.app.ui.coldturkey.ColdTurkeyScreen
 import com.unhooked.app.ui.filter.AdultFilterSetupScreen
 import com.unhooked.app.ui.onboarding.HowItWorksScreen
 import com.unhooked.app.ui.onboarding.OnboardingDoneScreen
@@ -111,10 +112,14 @@ private fun RootNavHost(startDestination: Any) {
                 onOpenPermissions = { nav.navigate(PermissionsRoute(fromOnboarding = false)) },
                 onOpenAdultFilter = { nav.navigate(AdultFilterRoute) },
                 onOpenRule = { id -> nav.navigate(RuleEditorRoute(id)) },
+                onOpenColdTurkey = { extend -> nav.navigate(ColdTurkeyRoute(extend)) },
             )
         }
         composable<RuleEditorRoute> {
             RuleEditorScreen(onClose = { nav.popBackStack() })
+        }
+        composable<ColdTurkeyRoute> {
+            ColdTurkeyScreen(onClose = { nav.popBackStack() })
         }
     }
 }

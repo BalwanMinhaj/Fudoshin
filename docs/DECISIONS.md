@@ -88,3 +88,12 @@ The owner asked for the Rules screens to say more. Added:
 - **Countdowns** (locks, cold turkey, the filter's 24h delay) are saved every minute while the service runs, and after a reboot or app update by `BootReceiver`.
 - **No `ProtectionForegroundService`.** A bound accessibility service already keeps the process alive, so the optional ongoing notification isn't added. It can be added later if a phone brand proves otherwise.
 - **The block screen** runs in its own task, is kept out of recents and closes once left (`noHistory`). Back and "Go home" open the home screen.
+
+## Cold turkey (Phase 6)
+
+- **Durations:** 15 minutes to 30 days per start (presets 1 h, 3 h, 1 d, 3 d, 7 d, 30 d, or custom days + hours). Extending adds 0 to 30 days at a time.
+- **Extending:** "selected apps" can add apps; "everything except" can only remove kept apps (which blocks them). Neither can shorten it or unblock anything.
+- **Hold to confirm:** 5 seconds; letting go early resets it. With a screen reader a double tap starts the same 5-second countdown and a second double tap cancels it, since holding isn't practical there.
+- **The review step warns** when USB debugging is on (D3) and says what stays guarded until the end.
+- **Progress on Home** is time passed / (time passed + time left), from the start time. Only the display uses the start time; the countdown itself can't be moved by the clock.
+- A finished cold turkey is removed and a "Cold turkey finished" notification is shown.

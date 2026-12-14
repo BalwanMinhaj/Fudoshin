@@ -1,5 +1,7 @@
 package com.unhooked.app.ui.home
 
+import com.unhooked.app.domain.model.ColdTurkeyMode
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -58,9 +60,11 @@ import com.unhooked.app.ui.format.formats
 fun HomeScreen(
     onFixPermissions: () -> Unit,
     onOpenAdultFilter: () -> Unit,
+    onOpenColdTurkey: (extend: Boolean) -> Unit,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val coldTurkey by viewModel.coldTurkey.collectAsStateWithLifecycle()
     val today by viewModel.today.collectAsStateWithLifecycle()
     LifecycleResumeEffect(Unit) {
         viewModel.refresh()
@@ -95,7 +99,14 @@ fun HomeScreen(
                 }
             }
             item { StatusChips(state, onOpenAdultFilter, itemModifier) }
-            item { ColdTurkeyHeroCard(modifier = itemModifier) }
+            item {
+                ColdTurkeyHeroCard(
+                    card = coldTurkey,
+                    onStart = { onOpenColdTurkey(false) },
+                    onExtend = { onOpenColdTurkey(true) },
+                    modifier = itemModifier,
+                )
+            }
             item { TodayCard(today, modifier = itemModifier) }
         }
     }
@@ -169,44 +180,85 @@ private fun StatusChips(state: HomeState, onOpenAdultFilter: () -> Unit, modifie
 }
 
 @Composable
-private fun ColdTurkeyHeroCard(modifier: Modifier = Modifier) {
+private fun ColdTurkeyHeroCard(
+    card: ColdTurkeyCard?,
+    onStart: () -> Unit,
+    onExtend: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val active = card != null
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.extraLarge,
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer,
-            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            containerColor = if (active) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.primaryContainer,
+            contentColor = if (active) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onPrimaryContainer,
         ),
     ) {
         Column(
             modifier = Modifier.padding(24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(
-                text = stringResource(R.string.home_cold_turkey_idle_title),
-                style = MaterialTheme.typography.headlineSmall,
-                modifier = Modifier.semantics { heading() },
-            )
-            Text(
-                text = stringResource(R.string.home_cold_turkey_idle_body),
-                style = MaterialTheme.typography.bodyLarge,
-            )
-            Button(
-                onClick = { /* Phase 6: cold turkey setup */ },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = ButtonDefaults.MediumContainerHeight),
-                contentPadding = ButtonDefaults.contentPaddingFor(ButtonDefaults.MediumContainerHeight),
-            ) {
-                Icon(
-                    imageVector = Icons.Filled.Block,
-                    contentDescription = null,
-                    modifier = Modifier.padding(end = 8.dp),
+            if (card != null) {
+                val format = formats()
+                Text(
+                    text = stringResource(R.string.home_cold_turkey_active),
+                    style = MaterialTheme.typography.labelLarge,
                 )
                 Text(
-                    text = stringResource(R.string.home_start_cold_turkey),
-                    style = ButtonDefaults.textStyleFor(ButtonDefaults.MediumContainerHeight),
+                    text = stringResource(R.string.home_cold_turkey_left, format.remaining(card.remainingMs)),
+                    style = MaterialTheme.typography.displaySmall,
+                    modifier = Modifier.semantics { heading() },
                 )
+                LinearWavyProgressIndicator(
+                    progress = { card.progress },
+                    modifier = Modifier.fillMaxWidth(),
+                    color = MaterialTheme.colorScheme.tertiary,
+                )
+                Text(
+                    text = when {
+                        card.mode == ColdTurkeyMode.SELECTED ->
+                            pluralStringResource(R.plurals.home_cold_turkey_blocking, card.appCount, card.appCount)
+                        card.appCount == 0 -> stringResource(R.string.home_cold_turkey_all)
+                        else -> pluralStringResource(R.plurals.home_cold_turkey_allowing, card.appCount, card.appCount)
+                    },
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+                Text(
+                    text = stringResource(R.string.home_cold_turkey_ends, format.dateTime(card.endsAtTrusted)),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                FilledTonalButton(onClick = onExtend) {
+                    Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.padding(end = 8.dp))
+                    Text(stringResource(R.string.home_extend))
+                }
+            } else {
+                Text(
+                    text = stringResource(R.string.home_cold_turkey_idle_title),
+                    style = MaterialTheme.typography.headlineSmall,
+                    modifier = Modifier.semantics { heading() },
+                )
+                Text(
+                    text = stringResource(R.string.home_cold_turkey_idle_body),
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+                Button(
+                    onClick = onStart,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = ButtonDefaults.MediumContainerHeight),
+                    contentPadding = ButtonDefaults.contentPaddingFor(ButtonDefaults.MediumContainerHeight),
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Block,
+                        contentDescription = null,
+                        modifier = Modifier.padding(end = 8.dp),
+                    )
+                    Text(
+                        text = stringResource(R.string.home_start_cold_turkey),
+                        style = ButtonDefaults.textStyleFor(ButtonDefaults.MediumContainerHeight),
+                    )
+                }
             }
         }
     }
