@@ -8,7 +8,7 @@ A free, private Android app that blocks compulsive phone use. Unhooked makes no 
 - **Tamper protection:** while protection is on, uninstalling, force-stopping and the settings that would switch protection off are guarded.
 - **Emergency exits:** two a month, each pausing time rules for 15 minutes. They never stop a cold turkey or the filter.
 
-The full specification is in [docs/SPEC.md](docs/SPEC.md); approved changes and implementation notes are in [docs/DECISIONS.md](docs/DECISIONS.md). The privacy policy is [docs/PRIVACY.md](docs/PRIVACY.md).
+The full specification is in [docs/SPEC.md](docs/SPEC.md); approved changes and implementation notes are in [docs/DECISIONS.md](docs/DECISIONS.md). The privacy policy is [docs/PRIVACY.md](docs/PRIVACY.md). A step-by-step phone test, including how to get out of protection while testing, is in [docs/TESTING.md](docs/TESTING.md).
 
 ## Requirements
 
