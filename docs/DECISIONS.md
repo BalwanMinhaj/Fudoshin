@@ -121,3 +121,12 @@ The owner asked for the Rules screens to say more. Added:
 - **Where:** the block screen shows "Use emergency exit (X left)" only for blocks that come from time rules (daily limit, schedule, allowed window). Cold turkey, the adult filter and guarded screens never show it. Settings shows how many are left and explains them; Home shows a banner while a pause runs.
 - **Dialog:** "You have X exits left this month", what a pause does, and a Confirm button that unlocks after 10 seconds. With none left the button stays off.
 - **After confirming:** the exit is logged with trusted time and its month, time rules pause for 15 minutes, and the blocked app reopens. The new pause is handed to the blocking service in memory at once, so the app isn't blocked again before the stored copy arrives.
+
+## Polish (Phase 10)
+
+- **Settings links** to three pages: "How protection works" (what blocks, when protection is on, what's guarded, the filter, emergency exits, and the limits from D3), "Privacy" (the same content as [PRIVACY.md](PRIVACY.md)), and "Open-source licenses" (each library, with the Apache 2.0 text bundled from the AndroidX artifacts). There's no Google licenses plugin, since only AndroidX, Hilt, Room and Kotlin libraries are allowed.
+- **"Filter is off" notifications and block screens** open the filter screen directly.
+- **USB debugging warning** before turning on the filter too (D3), now shared by the filter screen, rule locks and cold turkey.
+- **Privacy wording is exact:** while protection is on, the service reads Settings screens and browsers' own controls, including the address bar. It doesn't read web pages or other apps.
+- **Release builds** use R8 with resource shrinking (3.9 MB unsigned APK). Room, Hilt and kotlinx.serialization bring their own keep rules; none were needed beyond keeping line numbers.
+- **README.md** covers building, testing (UI tests clear app data), release, phone setup, and the "Allow restricted settings" step for APKs installed from a file.

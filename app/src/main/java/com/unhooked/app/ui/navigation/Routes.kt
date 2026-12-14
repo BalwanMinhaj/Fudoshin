@@ -32,6 +32,9 @@ import kotlinx.serialization.Serializable
 /** Start a cold turkey, or extend the running one. */
 @Serializable data class ColdTurkeyRoute(val extend: Boolean = false)
 
+/** How protection works, privacy, licenses ([com.unhooked.app.ui.info.InfoPage] name). */
+@Serializable data class InfoRoute(val page: String)
+
 // --- Tabs inside MainRoute ---
 
 @Serializable data object HomeRoute

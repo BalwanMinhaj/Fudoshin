@@ -485,4 +485,64 @@
     </plurals>
     <string name="exits_info_body">You get 2 a month. Each one pauses daily limits, schedules and allowed windows for 15 minutes. They never stop a cold turkey or the adult filter.\n\nWhen an app is blocked by a rule, the block screen has a button to use one. They reset on the 1st of each month, and unused ones don\'t carry over.</string>
     <string name="action_close">Close</string>
+
+    <!-- How protection works (Settings) -->
+    <string name="settings_how_protection_works_summary">What\'s guarded, and what Unhooked can\'t prevent</string>
+    <string name="how_title">How protection works</string>
+    <string name="how_blocking_title">Blocking apps</string>
+    <string name="how_blocking_body">Unhooked uses Android\'s Accessibility service to see which app is on screen. When a rule or a cold turkey blocks it, you go to your home screen and Unhooked says why. While protection is on, it also reads the text of Settings screens and of browsers\' own controls, such as menus and the address bar, to spot the screens listed below. Web pages and other apps aren\'t read. Nothing it sees is stored or sent.</string>
+    <string name="how_on_title">When protection is on</string>
+    <string name="how_on_body">Protection is on while a cold turkey runs, while a rule is locked, and while the adult filter is on, until its 24-hour turn-off finishes. With none of these, you can change or remove Unhooked freely.</string>
+    <string name="how_guarded_title">What\'s guarded</string>
+    <string name="how_guarded_intro">While protection is on, these screens close as soon as they open:</string>
+    <string-array name="how_guarded_items">
+        <item>Unhooked\'s own pages: app info, uninstall, force stop, device admin and its Accessibility switch</item>
+        <item>The Private DNS setting that keeps the adult filter on</item>
+        <item>Browsers\' secure DNS settings, which could get around the filter</item>
+        <item>Developer options</item>
+        <item>During a cold turkey or a locked rule, also the date and time settings</item>
+    </string-array>
+    <string name="how_guarded_outro">Lists that only include Unhooked stay usable, such as the Accessibility list TalkBack users need. Phone calls and System UI are never blocked. Countdowns use their own clock, so changing the time doesn\'t shorten them.</string>
+    <string name="how_filter_title">The adult filter</string>
+    <string name="how_filter_body">The filter is CleanBrowsing\'s free Family filter, set through Android\'s Private DNS. It works in every browser and app, on Wi-Fi and mobile data. Unhooked itself never connects to the internet. If Private DNS is turned off or changed while the filter should be on, browsers are blocked and a notification stays until it\'s fixed.</string>
+    <string name="how_limits_title">What Unhooked can\'t prevent</string>
+    <string name="how_limits_intro">No app can fully stop someone determined. Being honest about the gaps:</string>
+    <string-array name="how_limits_items">
+        <item>Safe mode starts Android without other apps, so Unhooked doesn\'t run there and can be uninstalled.</item>
+        <item>If USB debugging was already on, a computer can remove Unhooked. You\'re warned before protection starts, and Developer options are guarded after.</item>
+        <item>A factory reset removes everything, Unhooked included.</item>
+        <item>Some Wi-Fi networks block Private DNS (port 853). While the filter is on, those networks have no internet. Mobile data still works.</item>
+        <item>Work profiles and other users on the phone aren\'t covered.</item>
+        <item>Android can switch the Accessibility service off, for example after an update. Blocking stops until it\'s back on, and Home shows \"Protection is off\".</item>
+        <item>A blocked app can show for a moment before the block screen appears.</item>
+    </string-array>
+
+    <!-- Privacy (Settings) -->
+    <string name="settings_privacy_summary">Nothing leaves your phone</string>
+    <string name="privacy_title">Privacy</string>
+    <string name="privacy_nothing_title">Nothing leaves your phone</string>
+    <string name="privacy_nothing_body">Unhooked has no accounts, ads, analytics or crash reporting. It doesn\'t have Android\'s internet permission, so it can\'t send anything anywhere.</string>
+    <string name="privacy_kept_title">What\'s kept on your phone</string>
+    <string name="privacy_kept_body">Your rules, cold turkeys, the dates you used emergency exits, and how long you used each app per day. Usage older than 30 days is deleted. Everything is removed when you uninstall Unhooked or clear its storage.</string>
+    <string name="privacy_accessibility_title">What the Accessibility service sees</string>
+    <string name="privacy_accessibility_body">Which app is on screen. While protection is on, also the text of Settings screens and browsers\' own controls, such as menus and the address bar, to spot the screens it guards. It\'s checked on the spot and never stored or sent. Web pages and other apps, such as your messages, are never read.</string>
+    <string name="privacy_usage_title">Usage access</string>
+    <string name="privacy_usage_body">Android\'s usage statistics are used to count how long you used apps today, for daily limits and the Today view on Home.</string>
+    <string name="privacy_filter_title">The adult filter</string>
+    <string name="privacy_filter_body">With the filter on, your phone\'s Private DNS setting sends website lookups to CleanBrowsing, which blocks adult sites. That\'s between Android and CleanBrowsing; Unhooked only checks the setting. CleanBrowsing\'s own privacy policy covers what they keep.</string>
+
+    <!-- Open-source licenses (Settings) -->
+    <string name="licenses_title">Open-source licenses</string>
+    <string name="licenses_intro">Unhooked is built with these open-source libraries.</string>
+    <string name="licenses_apache" translatable="false">Apache License 2.0</string>
+    <string name="licenses_show_text">Show license text</string>
+    <string name="licenses_hide_text">Hide license text</string>
+    <string name="lib_androidx" translatable="false">AndroidX: Core, Activity, Lifecycle, Navigation, DataStore, Hilt integration</string>
+    <string name="lib_compose" translatable="false">Jetpack Compose, Material 3 and Material icons</string>
+    <string name="lib_room" translatable="false">Room</string>
+    <string name="lib_hilt" translatable="false">Dagger Hilt</string>
+    <string name="lib_kotlin" translatable="false">Kotlin standard library, kotlinx.coroutines, kotlinx.serialization</string>
+    <string name="lib_owner_aosp" translatable="false">© The Android Open Source Project</string>
+    <string name="lib_owner_dagger" translatable="false">© The Dagger Authors</string>
+    <string name="lib_owner_jetbrains" translatable="false">© JetBrains s.r.o. and Kotlin contributors</string>
 </resources>

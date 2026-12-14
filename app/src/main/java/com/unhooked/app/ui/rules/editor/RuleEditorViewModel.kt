@@ -8,6 +8,7 @@ import androidx.navigation.toRoute
 import com.unhooked.app.data.apps.AppCatalog
 import com.unhooked.app.data.apps.InstalledApp
 import com.unhooked.app.data.repository.RuleManager
+import com.unhooked.app.service.DeviceChecks
 import com.unhooked.app.data.repository.RuleRepository
 import com.unhooked.app.domain.filter.FilterGuard
 import com.unhooked.app.domain.model.ALL_WEEKDAYS
@@ -234,8 +235,7 @@ class RuleEditorViewModel @Inject constructor(
         editDraft { it.copy(lockOn = on) }
     }
 
-    private fun adbOn(): Boolean =
-        android.provider.Settings.Global.getInt(context.contentResolver, android.provider.Settings.Global.ADB_ENABLED, 0) == 1
+    private fun adbOn(): Boolean = DeviceChecks.usbDebuggingOn(context)
 
     fun setLockDays(days: Int) = editDraft { it.copy(lockDays = days.coerceIn(1, RuleEdits.MAX_LOCK_DAYS)) }
 

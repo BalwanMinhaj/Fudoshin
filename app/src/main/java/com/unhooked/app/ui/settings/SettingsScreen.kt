@@ -18,6 +18,7 @@ import androidx.compose.material.icons.automirrored.outlined.ExitToApp
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.FilterAlt
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Policy
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.outlined.VerifiedUser
 import androidx.compose.material3.Icon
@@ -40,12 +41,14 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.unhooked.app.R
 import com.unhooked.app.domain.filter.FilterGuard
+import com.unhooked.app.ui.info.InfoPage
 import com.unhooked.app.ui.format.formats
 
 @Composable
 fun SettingsScreen(
     onOpenPermissions: () -> Unit,
     onOpenAdultFilter: () -> Unit,
+    onOpenInfo: (InfoPage) -> Unit,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -131,14 +134,23 @@ fun SettingsScreen(
                 SettingsRow(
                     icon = Icons.Outlined.Shield,
                     title = stringResource(R.string.settings_how_protection_works),
-                    onClick = null, // Phase 10
+                    summary = stringResource(R.string.settings_how_protection_works_summary),
+                    onClick = { onOpenInfo(InfoPage.HOW_PROTECTION_WORKS) },
+                )
+            }
+            item {
+                SettingsRow(
+                    icon = Icons.Outlined.Policy,
+                    title = stringResource(R.string.privacy_title),
+                    summary = stringResource(R.string.settings_privacy_summary),
+                    onClick = { onOpenInfo(InfoPage.PRIVACY) },
                 )
             }
             item {
                 SettingsRow(
                     icon = Icons.Outlined.Description,
                     title = stringResource(R.string.settings_licenses),
-                    onClick = null, // Phase 10
+                    onClick = { onOpenInfo(InfoPage.LICENSES) },
                 )
             }
             item {

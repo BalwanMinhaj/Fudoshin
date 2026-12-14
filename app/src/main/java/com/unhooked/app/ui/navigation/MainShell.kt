@@ -15,6 +15,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.unhooked.app.ui.home.HomeScreen
+import com.unhooked.app.ui.info.InfoPage
 import com.unhooked.app.ui.rules.RulesScreen
 import com.unhooked.app.ui.settings.SettingsScreen
 
@@ -28,6 +29,7 @@ fun MainShell(
     onOpenAdultFilter: () -> Unit,
     onOpenRule: (ruleId: Long) -> Unit,
     onOpenColdTurkey: (extend: Boolean) -> Unit,
+    onOpenInfo: (InfoPage) -> Unit,
 ) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
@@ -62,7 +64,11 @@ fun MainShell(
             }
             composable<RulesRoute> { RulesScreen(onOpenRule = onOpenRule) }
             composable<SettingsRoute> {
-                SettingsScreen(onOpenPermissions = onOpenPermissions, onOpenAdultFilter = onOpenAdultFilter)
+                SettingsScreen(
+                    onOpenPermissions = onOpenPermissions,
+                    onOpenAdultFilter = onOpenAdultFilter,
+                    onOpenInfo = onOpenInfo,
+                )
             }
         }
     }

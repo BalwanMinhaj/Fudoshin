@@ -58,6 +58,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.unhooked.app.R
+import com.unhooked.app.service.DeviceChecks
 import com.unhooked.app.domain.filter.FilterConfig
 import com.unhooked.app.domain.model.FilterStatus
 import com.unhooked.app.service.permissions.PermissionIntents
@@ -78,12 +79,14 @@ fun AdultFilterSetupScreen(
     val status by viewModel.status.collectAsStateWithLifecycle()
     val guard by viewModel.guard.collectAsStateWithLifecycle()
     var confirmTurnOff by rememberSaveable { mutableStateOf(false) }
+    var adbOn by remember { mutableStateOf(false) }
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val copiedMessage = stringResource(R.string.filter_copied)
 
     LifecycleResumeEffect(Unit) {
         viewModel.refresh()
+        adbOn = DeviceChecks.usbDebuggingOn(context)
         onPauseOrDispose { }
     }
 
@@ -146,6 +149,14 @@ fun AdultFilterSetupScreen(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                // D3: before the filter starts being guarded.
+                if (adbOn && (guard == null || guard == FilterGuard.NotEnabled)) {
+                    Text(
+                        text = stringResource(R.string.ct_review_adb),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
             }
         }
     }

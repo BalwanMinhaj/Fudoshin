@@ -1,7 +1,6 @@
 package com.unhooked.app.ui.coldturkey
 
 import android.content.Context
-import android.provider.Settings
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -9,6 +8,7 @@ import androidx.navigation.toRoute
 import com.unhooked.app.data.apps.AppCatalog
 import com.unhooked.app.data.apps.InstalledApp
 import com.unhooked.app.data.repository.ColdTurkeyManager
+import com.unhooked.app.service.DeviceChecks
 import com.unhooked.app.domain.coldturkey.ColdTurkeyEdits
 import com.unhooked.app.domain.coldturkey.ColdTurkeyOutcome
 import com.unhooked.app.domain.coldturkey.ColdTurkeyProblem
@@ -221,6 +221,5 @@ class ColdTurkeyViewModel @Inject constructor(
         return packages.map { byPackage[it] ?: it }.sortedBy { it.lowercase() }
     }
 
-    private fun adbOn(): Boolean =
-        Settings.Global.getInt(context.contentResolver, Settings.Global.ADB_ENABLED, 0) == 1
+    private fun adbOn(): Boolean = DeviceChecks.usbDebuggingOn(context)
 }

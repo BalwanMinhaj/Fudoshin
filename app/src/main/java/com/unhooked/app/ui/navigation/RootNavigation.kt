@@ -16,6 +16,8 @@ import com.unhooked.app.data.settings.SettingsRepository
 import com.unhooked.app.service.permissions.PermissionKind
 import com.unhooked.app.ui.coldturkey.ColdTurkeyScreen
 import com.unhooked.app.ui.filter.AdultFilterSetupScreen
+import com.unhooked.app.ui.info.InfoPage
+import com.unhooked.app.ui.info.InfoScreen
 import com.unhooked.app.ui.onboarding.HowItWorksScreen
 import com.unhooked.app.ui.onboarding.OnboardingDoneScreen
 import com.unhooked.app.ui.onboarding.OnboardingStep
@@ -124,7 +126,11 @@ private fun RootNavHost(startDestination: Any, openAdultFilter: Boolean, onOpene
                 onOpenAdultFilter = { nav.navigate(AdultFilterRoute) },
                 onOpenRule = { id -> nav.navigate(RuleEditorRoute(id)) },
                 onOpenColdTurkey = { extend -> nav.navigate(ColdTurkeyRoute(extend)) },
+                onOpenInfo = { page -> nav.navigate(InfoRoute(page.name)) },
             )
+        }
+        composable<InfoRoute> { entry ->
+            InfoScreen(page = InfoPage.valueOf(entry.toRoute<InfoRoute>().page), onBack = { nav.popBackStack() })
         }
         composable<RuleEditorRoute> {
             RuleEditorScreen(onClose = { nav.popBackStack() }, onOpenAdultFilter = { nav.navigate(AdultFilterRoute) })
