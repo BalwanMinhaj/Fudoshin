@@ -1,5 +1,8 @@
 package com.unhooked.app.ui.settings
 
+import com.unhooked.app.domain.exits.EmergencyExits
+import com.unhooked.app.data.repository.ExitState
+import com.unhooked.app.data.repository.EmergencyExitManager
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.unhooked.app.data.repository.AdultFilterManager
@@ -19,6 +22,7 @@ data class SettingsState(
     val protectionMissing: Boolean = false,
     val filterOn: Boolean = false,
     val filterGuard: FilterGuard = FilterGuard.NotEnabled,
+    val exits: ExitState = ExitState(left = EmergencyExits.PER_MONTH, pauseUntilTrusted = null),
 )
 
 @HiltViewModel
@@ -26,17 +30,20 @@ class SettingsViewModel @Inject constructor(
     private val permissions: PermissionChecker,
     dnsFilterMonitor: DnsFilterMonitor,
     filterManager: AdultFilterManager,
+    exitManager: EmergencyExitManager,
 ) : ViewModel() {
 
     val state: StateFlow<SettingsState> = combine(
         permissions.statuses,
         dnsFilterMonitor.status,
         filterManager.guard,
-    ) { statuses, filter, guard ->
+        exitManager.state,
+    ) { statuses, filter, guard, exits ->
         SettingsState(
             protectionMissing = statuses.missingRequired.isNotEmpty(),
             filterOn = filter == FilterStatus.ON,
             filterGuard = guard,
+            exits = exits,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsState())
 

@@ -115,3 +115,9 @@ The owner asked for the Rules screens to say more. Added:
 - **The Private DNS dialog stays open while the filter is broken** (off or a different hostname), so it can be fixed. Browsers are blocked and a high-priority notification shows until it is ("Adult filter is off. Tap to fix." opens the filter screen).
 - **Closing a guarded screen:** back (closes a dialog), home, then the block screen says what is protected and until when.
 - **Locking a rule warns when USB debugging is on**, like the cold turkey review (D3).
+
+## Emergency exits (Phase 9)
+
+- **Where:** the block screen shows "Use emergency exit (X left)" only for blocks that come from time rules (daily limit, schedule, allowed window). Cold turkey, the adult filter and guarded screens never show it. Settings shows how many are left and explains them; Home shows a banner while a pause runs.
+- **Dialog:** "You have X exits left this month", what a pause does, and a Confirm button that unlocks after 10 seconds. With none left the button stays off.
+- **After confirming:** the exit is logged with trusted time and its month, time rules pause for 15 minutes, and the blocked app reopens. The new pause is handed to the blocking service in memory at once, so the app isn't blocked again before the stored copy arrives.

@@ -99,6 +99,9 @@ fun HomeScreen(
                 }
             }
             item { StatusChips(state, onOpenAdultFilter, itemModifier) }
+            state.pauseUntilTrusted?.let { until ->
+                item { PauseBanner(until, itemModifier) }
+            }
             item {
                 ColdTurkeyHeroCard(
                     card = coldTurkey,
@@ -336,5 +339,27 @@ private fun LimitRow(limit: LimitProgress, format: Formats) {
             style = MaterialTheme.typography.bodyMedium,
             color = if (reached) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
         )
+    }
+}
+
+/** An emergency exit is running (spec §3.7). */
+@Composable
+private fun PauseBanner(untilTrusted: Long, modifier: Modifier = Modifier) {
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.secondaryContainer,
+    ) {
+        Row(
+            modifier = Modifier.padding(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(Icons.AutoMirrored.Outlined.ExitToApp, contentDescription = null)
+            Text(
+                text = stringResource(R.string.exits_paused_until, formats().timeSoon(untilTrusted, System.currentTimeMillis())),
+                style = MaterialTheme.typography.titleSmall,
+            )
+        }
     }
 }

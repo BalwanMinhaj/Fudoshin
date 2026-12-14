@@ -2,6 +2,7 @@ package com.unhooked.app.service.enforcement
 
 import com.unhooked.app.data.repository.ColdTurkeyManager
 import com.unhooked.app.data.repository.CountdownKeeper
+import com.unhooked.app.data.repository.EmergencyExitManager
 import com.unhooked.app.data.repository.RuleRepository
 import com.unhooked.app.data.repository.UsageRepository
 import com.unhooked.app.data.settings.AppSettings
@@ -63,6 +64,7 @@ class Enforcer @Inject constructor(
     private val systemResolver: SystemPackagesResolver,
     private val countdowns: CountdownKeeper,
     private val notifier: Notifier,
+    private val exits: EmergencyExitManager,
 ) {
     private var rules: List<Rule> = emptyList()
     private var coldTurkey: ColdTurkey? = null
@@ -162,7 +164,7 @@ class Enforcer @Inject constructor(
             rules = rulesNow,
             usageTodayMs = usageToday(),
             coldTurkey = coldTurkeyNow,
-            exitPauseUntilTrusted = settings.exitPauseUntilTrusted,
+            exitPauseUntilTrusted = listOfNotNull(settings.exitPauseUntilTrusted, exits.latestPauseUntilTrusted).maxOrNull(),
             filterStatus = filter.status.value,
             protection = protectionAt(stamp, rulesNow, coldTurkeyNow),
             system = system,

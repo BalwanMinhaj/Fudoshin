@@ -1,5 +1,7 @@
 package com.unhooked.app.ui.block
 
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -153,5 +155,21 @@ private fun texts(info: BlockInfo, now: Long, format: Formats): Pair<String, Str
             val why = stringResource(if (info.strict) R.string.tamper_why_strict else R.string.tamper_why_filter)
             stringResource(R.string.tamper_title) to "$what $why"
         }
+    }
+}
+
+/** "Use emergency exit (2 left)" on blocks that come only from time rules (spec §3.7). */
+@Composable
+fun ExitButton(left: Int, onClick: () -> Unit) {
+    OutlinedButton(
+        onClick = onClick,
+        enabled = left > 0,
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp),
+    ) {
+        Text(
+            if (left > 0) pluralStringResource(R.plurals.block_exit, left, left) else stringResource(R.string.block_exit_none),
+        )
     }
 }

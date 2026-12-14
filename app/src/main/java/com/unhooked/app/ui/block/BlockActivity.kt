@@ -14,6 +14,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.content.IntentCompat
 import com.unhooked.app.MainActivity
+import com.unhooked.app.data.repository.EmergencyExitManager
+import com.unhooked.app.ui.components.EmergencyExitDialog
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import com.unhooked.app.data.apps.AppIconLoader
 import com.unhooked.app.domain.policy.BlockReason
 import com.unhooked.app.domain.policy.Decision
@@ -33,6 +39,7 @@ class BlockActivity : ComponentActivity() {
 
     @Inject lateinit var iconLoader: AppIconLoader
     @Inject lateinit var clock: TrustedClock
+    @Inject lateinit var exits: EmergencyExitManager
 
     private var info by mutableStateOf<BlockInfo?>(null)
 
@@ -49,13 +56,26 @@ class BlockActivity : ComponentActivity() {
         setContent {
             UnhookedTheme {
                 CompositionLocalProvider(LocalAppIconLoader provides iconLoader) {
+                    val exitState by exits.state.collectAsStateWithLifecycle(initialValue = null)
+                    var askExit by rememberSaveable { mutableStateOf(false) }
                     info?.let { current ->
                         BlockScreen(
                             info = current,
                             nowTrusted = clock.now(),
                             onGoHome = ::goHome,
                             onOpenApp = ::openUnhooked,
+                            exitButton = { ExitButton(exitState?.left ?: 0, onClick = { askExit = true }) },
                         )
+                        if (askExit) {
+                            EmergencyExitDialog(
+                                exitsLeft = exitState?.left ?: 0,
+                                onConfirm = {
+                                    askExit = false
+                                    useExit(current.packageName)
+                                },
+                                onDismiss = { askExit = false },
+                            )
+                        }
                     }
                 }
             }
@@ -66,6 +86,20 @@ class BlockActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         info = BlockInfo.from(intent, ::labelOf)
+    }
+
+    /** Spec §3.7: pauses time rules for 15 minutes, then reopens the app that was blocked. */
+    private fun useExit(packageName: String) {
+        lifecycleScope.launch {
+            if (exits.use() == null) return@launch
+            val launch = packageManager.getLaunchIntentForPackage(packageName)
+            if (launch != null) {
+                startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                finish()
+            } else {
+                goHome()
+            }
+        }
     }
 
     private fun goHome() {

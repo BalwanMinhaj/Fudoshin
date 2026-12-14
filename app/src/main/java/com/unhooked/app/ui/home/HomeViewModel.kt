@@ -3,7 +3,7 @@ package com.unhooked.app.ui.home
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.unhooked.app.data.repository.ColdTurkeyManager
-import com.unhooked.app.data.repository.EmergencyExitRepository
+import com.unhooked.app.data.repository.EmergencyExitManager
 import com.unhooked.app.domain.coldturkey.ColdTurkeyEdits
 import com.unhooked.app.domain.model.ColdTurkeyMode
 import com.unhooked.app.data.repository.RuleRepository
@@ -35,6 +35,8 @@ data class HomeState(
     val protectionMissing: Boolean = false,
     val filterOn: Boolean = false,
     val exitsLeft: Int = EmergencyExits.PER_MONTH,
+    /** Trusted time an emergency-exit pause ends, if one is running. */
+    val pauseUntilTrusted: Long? = null,
 )
 
 /** The running cold turkey, for the hero card. */
@@ -55,7 +57,7 @@ data class TodayState(
 class HomeViewModel @Inject constructor(
     private val permissions: PermissionChecker,
     dnsFilterMonitor: DnsFilterMonitor,
-    exitRepository: EmergencyExitRepository,
+    exitManager: EmergencyExitManager,
     rules: RuleRepository,
     private val usage: UsageRepository,
     private val usageStats: UsageStatsReader,
@@ -83,12 +85,14 @@ class HomeViewModel @Inject constructor(
     val state: StateFlow<HomeState> = combine(
         permissions.statuses,
         dnsFilterMonitor.status,
-        exitRepository.logs,
-    ) { statuses, filter, logs ->
+        exitManager.state,
+        everyMinute(),
+    ) { statuses, filter, exits, _ ->
         HomeState(
             protectionMissing = statuses.missingRequired.isNotEmpty(),
             filterOn = filter == FilterStatus.ON,
-            exitsLeft = EmergencyExits.exitsLeft(logs, clock.now(), ZoneId.systemDefault()),
+            exitsLeft = exits.left,
+            pauseUntilTrusted = exits.pauseUntilTrusted?.takeIf { it > clock.now() },
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeState())
 

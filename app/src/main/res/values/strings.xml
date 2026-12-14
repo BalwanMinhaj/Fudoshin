@@ -319,7 +319,6 @@
     <string name="settings_adult_filter">Adult filter</string>
     <string name="settings_adult_filter_summary">Blocks adult sites in every browser and app</string>
     <string name="settings_emergency_exits">Emergency exits</string>
-    <string name="settings_emergency_exits_summary">2 per month, 15 minutes each</string>
     <string name="settings_permissions">Permissions</string>
     <string name="settings_permissions_summary">What Unhooked needs to protect you</string>
     <string name="settings_permissions_missing">Some protection is off</string>
@@ -460,4 +459,30 @@
     <string name="tamper_body_developer">Developer options are locked.</string>
     <string name="tamper_why_strict">This lasts until your cold turkey and locked rules end.</string>
     <string name="tamper_why_filter">The adult filter is on. Turning it off in Unhooked takes 24 hours.</string>
+
+    <!-- Emergency exits (spec §3.7) -->
+    <string name="exit_dialog_title">Use an emergency exit?</string>
+    <plurals name="exit_dialog_left">
+        <item quantity="one">You have %d exit left this month.</item>
+        <item quantity="other">You have %d exits left this month.</item>
+    </plurals>
+    <string name="exit_dialog_body">All time rules pause for 15 minutes, then everything starts again by itself. A cold turkey and the adult filter keep working.</string>
+    <plurals name="exit_dialog_wait">
+        <item quantity="one">Wait %d second</item>
+        <item quantity="other">Wait %d seconds</item>
+    </plurals>
+    <string name="exit_dialog_confirm">Use exit</string>
+    <string name="exit_dialog_cancel">Not now</string>
+    <plurals name="block_exit">
+        <item quantity="one">Use emergency exit (%d left)</item>
+        <item quantity="other">Use emergency exit (%d left)</item>
+    </plurals>
+    <string name="block_exit_none">No emergency exits left this month</string>
+    <string name="exits_paused_until">Time rules paused until %1$s</string>
+    <plurals name="settings_exits_left">
+        <item quantity="one">%d of 2 left this month</item>
+        <item quantity="other">%d of 2 left this month</item>
+    </plurals>
+    <string name="exits_info_body">You get 2 a month. Each one pauses daily limits, schedules and allowed windows for 15 minutes. They never stop a cold turkey or the adult filter.\n\nWhen an app is blocked by a rule, the block screen has a button to use one. They reset on the 1st of each month, and unused ones don\'t carry over.</string>
+    <string name="action_close">Close</string>
 </resources>

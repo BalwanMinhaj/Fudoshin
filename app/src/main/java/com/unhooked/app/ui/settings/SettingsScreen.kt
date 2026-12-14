@@ -1,8 +1,15 @@
 package com.unhooked.app.ui.settings
 
-import com.unhooked.app.ui.format.formats
-import com.unhooked.app.domain.filter.FilterGuard
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.AlertDialog
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
@@ -32,7 +39,8 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.unhooked.app.R
-
+import com.unhooked.app.domain.filter.FilterGuard
+import com.unhooked.app.ui.format.formats
 
 @Composable
 fun SettingsScreen(
@@ -49,6 +57,24 @@ fun SettingsScreen(
     val context = LocalContext.current
     val versionName = remember(context) {
         context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty()
+    }
+    var showExits by rememberSaveable { mutableStateOf(false) }
+    if (showExits) {
+        AlertDialog(
+            onDismissRequest = { showExits = false },
+            icon = { Icon(Icons.AutoMirrored.Outlined.ExitToApp, contentDescription = null) },
+            title = { Text(stringResource(R.string.settings_emergency_exits)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(
+                        text = pluralStringResource(R.plurals.settings_exits_left, state.exits.left, state.exits.left),
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    Text(stringResource(R.string.exits_info_body))
+                }
+            },
+            confirmButton = { TextButton(onClick = { showExits = false }) { Text(stringResource(R.string.action_close)) } },
+        )
     }
 
     Scaffold(
@@ -84,8 +110,10 @@ fun SettingsScreen(
                 SettingsRow(
                     icon = Icons.AutoMirrored.Outlined.ExitToApp,
                     title = stringResource(R.string.settings_emergency_exits),
-                    summary = stringResource(R.string.settings_emergency_exits_summary),
-                    onClick = null, // Phase 9
+                    summary = state.exits.pauseUntilTrusted?.let {
+                        stringResource(R.string.exits_paused_until, formats().timeSoon(it, System.currentTimeMillis()))
+                    } ?: pluralStringResource(R.plurals.settings_exits_left, state.exits.left, state.exits.left),
+                    onClick = { showExits = true },
                 )
             }
             item {
