@@ -1,5 +1,14 @@
 package com.unhooked.app.ui.filter
 
+import com.unhooked.app.ui.format.formats
+import com.unhooked.app.domain.filter.FilterGuard
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Button
+import androidx.compose.material3.AlertDialog
 import android.os.Build
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.Arrangement
@@ -67,6 +76,8 @@ fun AdultFilterSetupScreen(
 ) {
     val context = LocalContext.current
     val status by viewModel.status.collectAsStateWithLifecycle()
+    val guard by viewModel.guard.collectAsStateWithLifecycle()
+    var confirmTurnOff by rememberSaveable { mutableStateOf(false) }
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val copiedMessage = stringResource(R.string.filter_copied)
@@ -111,6 +122,9 @@ fun AdultFilterSetupScreen(
                     modifier = Modifier.semantics { heading() },
                 )
                 StatusCard(status)
+                guard?.takeIf { it != FilterGuard.NotEnabled }?.let {
+                    TurnOffCard(it, onTurnOff = { confirmTurnOff = true }, onKeepOn = viewModel::cancelTurnOff)
+                }
                 Text(stringResource(R.string.filter_intro), style = MaterialTheme.typography.bodyLarge)
                 Text(
                     text = stringResource(R.string.filter_speed_note),
@@ -134,6 +148,20 @@ fun AdultFilterSetupScreen(
                 )
             }
         }
+    }
+    if (confirmTurnOff) {
+        AlertDialog(
+            onDismissRequest = { confirmTurnOff = false },
+            title = { Text(stringResource(R.string.filter_confirm_title)) },
+            text = { Text(stringResource(R.string.filter_confirm_body)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmTurnOff = false
+                    viewModel.startTurnOff()
+                }) { Text(stringResource(R.string.filter_confirm_action)) }
+            },
+            dismissButton = { TextButton(onClick = { confirmTurnOff = false }) { Text(stringResource(R.string.action_cancel)) } },
+        )
     }
 }
 
@@ -213,5 +241,46 @@ private fun Steps() {
                     Text(stringResource(step), style = MaterialTheme.typography.bodyLarge)
                 }
             }
+    }
+}
+
+
+/** The 24-hour turn-off (spec §3.6): start it, see the time left, or cancel. */
+@Composable
+private fun TurnOffCard(guard: FilterGuard, onTurnOff: () -> Unit, onKeepOn: () -> Unit) {
+    val format = formats()
+    Card(
+        shape = MaterialTheme.shapes.extraLarge,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+    ) {
+        Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(
+                text = stringResource(R.string.filter_manage_title),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.semantics { heading() },
+            )
+            when (guard) {
+                is FilterGuard.On -> if (guard.canTurnOff) {
+                    Text(stringResource(R.string.filter_turn_off_body), style = MaterialTheme.typography.bodyMedium)
+                    OutlinedButton(onClick = onTurnOff) { Text(stringResource(R.string.filter_turn_off)) }
+                } else {
+                    Text(stringResource(R.string.filter_turn_off_blocked), style = MaterialTheme.typography.bodyMedium)
+                }
+                is FilterGuard.TurningOff -> {
+                    Text(
+                        text = stringResource(R.string.filter_turning_off, format.remaining(guard.remainingMs)),
+                        style = MaterialTheme.typography.titleLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                    Text(stringResource(R.string.filter_turning_off_body), style = MaterialTheme.typography.bodyMedium)
+                    Button(onClick = onKeepOn) { Text(stringResource(R.string.filter_keep_on)) }
+                }
+                FilterGuard.WaitingForProtection -> {
+                    Text(stringResource(R.string.filter_waiting), style = MaterialTheme.typography.bodyMedium)
+                    Button(onClick = onKeepOn) { Text(stringResource(R.string.filter_keep_on)) }
+                }
+                FilterGuard.NotEnabled -> Unit
+            }
+        }
     }
 }

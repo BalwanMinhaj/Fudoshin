@@ -2,9 +2,12 @@ package com.unhooked.app.data.repository
 
 import com.unhooked.app.domain.coldturkey.ColdTurkeyEdits
 import com.unhooked.app.domain.coldturkey.ColdTurkeyOutcome
+import com.unhooked.app.domain.coldturkey.ColdTurkeyProblem
+import com.unhooked.app.domain.filter.FilterGuard
 import com.unhooked.app.domain.model.ColdTurkey
 import com.unhooked.app.domain.model.ColdTurkeyMode
 import com.unhooked.app.domain.time.TrustedClock
+import com.unhooked.app.service.DnsFilterMonitor
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -19,6 +22,7 @@ import javax.inject.Singleton
 class ColdTurkeyManager @Inject constructor(
     private val repository: ColdTurkeyRepository,
     private val clock: TrustedClock,
+    private val filter: DnsFilterMonitor,
 ) {
     private val mutex = Mutex()
 
@@ -39,6 +43,9 @@ class ColdTurkeyManager @Inject constructor(
 
     /** Starts one (spec §3.5). Checked against what's stored now, under the lock. */
     suspend fun start(mode: ColdTurkeyMode, packages: Set<String>, durationMs: Long): ColdTurkeyOutcome = mutex.withLock {
+        if (!FilterGuard.allowsStartingProtection(filter.status.value)) {
+            return@withLock ColdTurkeyOutcome.Rejected(ColdTurkeyProblem.FILTER_OFF)
+        }
         val stamp = clock.stamp()
         val current = repository.get()?.let { it.copy(countdown = it.countdown.advance(stamp)) }
         val outcome = ColdTurkeyEdits.start(current, mode, packages, durationMs, stamp)

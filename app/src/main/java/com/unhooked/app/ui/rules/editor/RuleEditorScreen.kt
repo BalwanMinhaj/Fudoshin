@@ -81,6 +81,7 @@ import com.unhooked.app.domain.model.RuleType
 import com.unhooked.app.domain.rules.RuleEdits
 import com.unhooked.app.ui.components.AppPicker
 import com.unhooked.app.ui.components.ContentMaxWidth
+import com.unhooked.app.ui.components.FilterFirstNote
 import com.unhooked.app.ui.components.HeroIcon
 import com.unhooked.app.ui.components.StepActions
 import com.unhooked.app.ui.components.StepColumn
@@ -105,6 +106,7 @@ val LIMIT_STEPS = listOf(1, 2, 5, 10, 15, 20, 30, 45, 60, 75, 90, 120, 150, 180,
 @Composable
 fun RuleEditorScreen(
     onClose: () -> Unit,
+    onOpenAdultFilter: () -> Unit,
     viewModel: RuleEditorViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -168,7 +170,7 @@ fun RuleEditorScreen(
                     EditorStep.TYPE -> TypeStep(state, viewModel::selectType)
                     EditorStep.APPS -> AppsStep(state, viewModel::toggleApp)
                     EditorStep.CONFIGURE -> ConfigureStep(state, format, viewModel)
-                    EditorStep.FINISH -> FinishStep(state, format, viewModel)
+                    EditorStep.FINISH -> FinishStep(state, format, viewModel, onOpenAdultFilter)
                 }
             }
         }
@@ -461,7 +463,7 @@ private fun DayChips(selected: Set<DayOfWeek>, locked: Set<DayOfWeek>, format: F
 // --- Step 4: name, lock, save ---
 
 @Composable
-private fun FinishStep(state: EditorState, format: Formats, viewModel: RuleEditorViewModel) {
+private fun FinishStep(state: EditorState, format: Formats, viewModel: RuleEditorViewModel, onOpenAdultFilter: () -> Unit) {
     val draft = state.draft
     val type = draft.type ?: return
     val defaultName = viewModel.defaultName(draft.packages)
@@ -500,13 +502,13 @@ private fun FinishStep(state: EditorState, format: Formats, viewModel: RuleEdito
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
-        LockCard(state, format, viewModel)
+        LockCard(state, format, viewModel, onOpenAdultFilter)
         ProblemText(state)
     }
 }
 
 @Composable
-private fun LockCard(state: EditorState, format: Formats, viewModel: RuleEditorViewModel) {
+private fun LockCard(state: EditorState, format: Formats, viewModel: RuleEditorViewModel, onOpenAdultFilter: () -> Unit) {
     val draft = state.draft
     val extending = state.isLocked
     Card(
@@ -527,11 +529,14 @@ private fun LockCard(state: EditorState, format: Formats, viewModel: RuleEditorV
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 48.dp)
-                    .toggleable(value = draft.lockOn, role = Role.Switch, onValueChange = viewModel::setLockOn),
+                    .toggleable(value = draft.lockOn, enabled = state.canLock, role = Role.Switch, onValueChange = viewModel::setLockOn),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(switchLabel, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                Switch(checked = draft.lockOn, onCheckedChange = null)
+                Switch(checked = draft.lockOn, onCheckedChange = null, enabled = state.canLock)
+            }
+            if (!state.canLock) {
+                FilterFirstNote(onOpenAdultFilter)
             }
             if (!extending) {
                 Text(stringResource(R.string.editor_lock_body), style = MaterialTheme.typography.bodyMedium)

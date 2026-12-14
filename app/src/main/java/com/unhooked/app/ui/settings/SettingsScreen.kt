@@ -1,5 +1,7 @@
 package com.unhooked.app.ui.settings
 
+import com.unhooked.app.ui.format.formats
+import com.unhooked.app.domain.filter.FilterGuard
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -69,9 +71,12 @@ fun SettingsScreen(
                 SettingsRow(
                     icon = Icons.Outlined.FilterAlt,
                     title = stringResource(R.string.settings_adult_filter),
-                    summary = stringResource(
-                        if (state.filterOn) R.string.home_chip_filter_on else R.string.settings_adult_filter_summary,
-                    ),
+                    summary = when (val guard = state.filterGuard) {
+                        is FilterGuard.TurningOff -> stringResource(R.string.settings_filter_turning_off, formats().remaining(guard.remainingMs))
+                        FilterGuard.NotEnabled ->
+                            if (state.filterOn) stringResource(R.string.home_chip_filter_on) else stringResource(R.string.settings_adult_filter_summary)
+                        else -> stringResource(if (state.filterOn) R.string.home_chip_filter_on else R.string.home_chip_filter_off)
+                    },
                     onClick = onOpenAdultFilter,
                 )
             }

@@ -12,9 +12,11 @@ import com.unhooked.app.data.repository.ColdTurkeyManager
 import com.unhooked.app.domain.coldturkey.ColdTurkeyEdits
 import com.unhooked.app.domain.coldturkey.ColdTurkeyOutcome
 import com.unhooked.app.domain.coldturkey.ColdTurkeyProblem
+import com.unhooked.app.domain.filter.FilterGuard
 import com.unhooked.app.domain.model.ColdTurkey
 import com.unhooked.app.domain.model.ColdTurkeyMode
 import com.unhooked.app.domain.time.TrustedClock
+import com.unhooked.app.service.DnsFilterMonitor
 import com.unhooked.app.service.usage.UsageStatsReader
 import com.unhooked.app.ui.navigation.ColdTurkeyRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -50,6 +52,8 @@ data class ColdTurkeyState(
     val lastUsed: Map<String, Long> = emptyMap(),
     /** USB debugging is on, which can get past protection (D3). */
     val adbOn: Boolean = false,
+    /** The adult filter works (or can't be checked), so a cold turkey may start (spec §7.4). */
+    val filterOk: Boolean = true,
     val problem: ColdTurkeyProblem? = null,
     val working: Boolean = false,
     val done: Boolean = false,
@@ -77,6 +81,7 @@ data class ColdTurkeyState(
     /** The first thing wrong with the choices so far, up to [step]. */
     val stepProblem: ColdTurkeyProblem?
         get() {
+            if (!extending && !filterOk) return ColdTurkeyProblem.FILTER_OFF
             val index = steps.indexOf(step)
             fun reached(s: ColdTurkeyStep) = steps.indexOf(s).let { it in 0..index }
             if (reached(ColdTurkeyStep.APPS) && !extending && mode == ColdTurkeyMode.SELECTED && packages.isEmpty()) {
@@ -104,6 +109,7 @@ class ColdTurkeyViewModel @Inject constructor(
     private val catalog: AppCatalog,
     private val usage: UsageStatsReader,
     private val clock: TrustedClock,
+    filter: DnsFilterMonitor,
 ) : ViewModel() {
 
     private val extend = savedStateHandle.toRoute<ColdTurkeyRoute>().extend
@@ -112,6 +118,9 @@ class ColdTurkeyViewModel @Inject constructor(
 
     init {
         viewModelScope.launch { load() }
+        viewModelScope.launch {
+            filter.status.collect { status -> _state.update { it.copy(filterOk = FilterGuard.allowsStartingProtection(status)) } }
+        }
     }
 
     private suspend fun load() {

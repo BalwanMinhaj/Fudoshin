@@ -97,3 +97,11 @@ The owner asked for the Rules screens to say more. Added:
 - **The review step warns** when USB debugging is on (D3) and says what stays guarded until the end.
 - **Progress on Home** is time passed / (time passed + time left), from the start time. Only the display uses the start time; the countdown itself can't be moved by the clock.
 - A finished cold turkey is removed and a "Cold turkey finished" notification is shown.
+
+## Adult filter gate and turn-off (Phase 7)
+
+- **"Turn on the adult filter first"** (spec §7.4) applies to starting a cold turkey and to starting a lock on a rule. It's checked in `ColdTurkeyManager` and `RuleManager` too, not just on screen. Extending a running cold turkey or lock is always allowed, since that only makes things stricter. Without a network the filter can't be checked, so that doesn't stop anyone.
+- **Turning the filter off:** in the filter screen. "Turn off filter" starts a 24-hour countdown (stored as a countdown, so clock changes don't speed it up). "Keep the filter on" cancels it. Settings shows "Turns off in …".
+- **Refused while strict protection runs** (spec §3.6). If the 24 hours run out while a cold turkey or locked rule is running, the filter stays guarded until that ends ("The filter turns off when your cold turkey or locked rules end"), then it's released with a notification.
+- **Releasing:** the countdown save every minute releases it (`CountdownKeeper`). Opening the filter screen does the same, in case the accessibility service isn't running.
+- **UI tests** check whichever case the device is in: with Private DNS set to the filter, the cold turkey starts after the hold; without it, the start and lock controls are disabled and say why.

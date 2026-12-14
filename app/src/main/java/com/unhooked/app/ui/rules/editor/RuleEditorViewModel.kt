@@ -9,6 +9,7 @@ import com.unhooked.app.data.apps.AppCatalog
 import com.unhooked.app.data.apps.InstalledApp
 import com.unhooked.app.data.repository.RuleManager
 import com.unhooked.app.data.repository.RuleRepository
+import com.unhooked.app.domain.filter.FilterGuard
 import com.unhooked.app.domain.model.ALL_WEEKDAYS
 import com.unhooked.app.domain.model.Rule
 import com.unhooked.app.domain.model.RuleType
@@ -18,6 +19,7 @@ import com.unhooked.app.domain.rules.RuleEdits
 import com.unhooked.app.domain.rules.RuleEdits.advanced
 import com.unhooked.app.domain.rules.RuleProblem
 import com.unhooked.app.domain.time.TrustedClock
+import com.unhooked.app.service.DnsFilterMonitor
 import com.unhooked.app.service.usage.UsageStatsReader
 import com.unhooked.app.ui.format.Formats
 import com.unhooked.app.ui.navigation.RuleEditorRoute
@@ -98,7 +100,12 @@ data class EditorState(
     val saving: Boolean = false,
     /** Saved or deleted: close the editor. */
     val done: Boolean = false,
+    /** The adult filter works (or can't be checked), so a new lock may start (spec §7.4). */
+    val filterOk: Boolean = true,
 ) {
+    /** A lock can be turned on: the rule is already locked (extending), or the filter is on. */
+    val canLock: Boolean get() = isLocked || filterOk
+
     val isNew: Boolean get() = ruleId == 0L
     val isLocked: Boolean get() = lockEndsAt != null
 
@@ -123,7 +130,7 @@ val RuleProblem.step: EditorStep
     get() = when (this) {
         RuleProblem.LOCKED_TYPE_CHANGED -> EditorStep.TYPE
         RuleProblem.NO_APPS, RuleProblem.LOCKED_APPS_REMOVED -> EditorStep.APPS
-        RuleProblem.LOCKED_LOCK_SHORTENED, RuleProblem.LOCKED_CANNOT_DELETE -> EditorStep.FINISH
+        RuleProblem.LOCKED_LOCK_SHORTENED, RuleProblem.LOCKED_CANNOT_DELETE, RuleProblem.FILTER_OFF -> EditorStep.FINISH
         else -> EditorStep.CONFIGURE
     }
 
@@ -136,6 +143,7 @@ class RuleEditorViewModel @Inject constructor(
     private val catalog: AppCatalog,
     private val usage: UsageStatsReader,
     private val clock: TrustedClock,
+    filter: DnsFilterMonitor,
 ) : ViewModel() {
 
     private val ruleId = savedStateHandle.toRoute<RuleEditorRoute>().ruleId
@@ -144,6 +152,13 @@ class RuleEditorViewModel @Inject constructor(
 
     init {
         viewModelScope.launch { load() }
+        viewModelScope.launch {
+            filter.status.collect { status ->
+                val ok = FilterGuard.allowsStartingProtection(status)
+                _state.update { it.copy(filterOk = ok) }
+                if (!ok && !_state.value.isLocked && _state.value.draft.lockOn) setLockOn(false)
+            }
+        }
     }
 
     private suspend fun load() {
@@ -211,7 +226,10 @@ class RuleEditorViewModel @Inject constructor(
 
     fun setName(name: String) = editDraft { it.copy(name = name.take(MAX_NAME)) }
 
-    fun setLockOn(on: Boolean) = editDraft { it.copy(lockOn = on) }
+    fun setLockOn(on: Boolean) {
+        if (on && !_state.value.canLock) return
+        editDraft { it.copy(lockOn = on) }
+    }
 
     fun setLockDays(days: Int) = editDraft { it.copy(lockDays = days.coerceIn(1, RuleEdits.MAX_LOCK_DAYS)) }
 

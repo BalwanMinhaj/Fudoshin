@@ -64,6 +64,7 @@ import com.unhooked.app.domain.coldturkey.ColdTurkeyProblem
 import com.unhooked.app.domain.model.ColdTurkeyMode
 import com.unhooked.app.ui.components.AppPicker
 import com.unhooked.app.ui.components.ContentMaxWidth
+import com.unhooked.app.ui.components.FilterFirstNote
 import com.unhooked.app.ui.components.HeroIcon
 import com.unhooked.app.ui.components.HoldToConfirmButton
 import com.unhooked.app.ui.components.StepActions
@@ -79,6 +80,7 @@ import kotlin.math.roundToInt
 @Composable
 fun ColdTurkeyScreen(
     onClose: () -> Unit,
+    onOpenAdultFilter: () -> Unit,
     viewModel: ColdTurkeyViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -131,7 +133,7 @@ fun ColdTurkeyScreen(
                 modifier = Modifier.weight(1f),
             ) { step ->
                 when (step) {
-                    ColdTurkeyStep.MODE -> ModeStep(state, viewModel::setMode)
+                    ColdTurkeyStep.MODE -> ModeStep(state, viewModel::setMode, onOpenAdultFilter)
                     ColdTurkeyStep.APPS -> AppsStep(state, viewModel::toggleApp)
                     ColdTurkeyStep.DURATION -> DurationStep(state, format, viewModel)
                     ColdTurkeyStep.REVIEW -> ReviewStep(state, format, viewModel)
@@ -165,8 +167,9 @@ fun ColdTurkeyScreen(
 }
 
 @Composable
-private fun ModeStep(state: ColdTurkeyState, onMode: (ColdTurkeyMode) -> Unit) {
+private fun ModeStep(state: ColdTurkeyState, onMode: (ColdTurkeyMode) -> Unit, onOpenAdultFilter: () -> Unit) {
     StepColumn {
+        if (!state.filterOk) FilterFirstNote(onOpenAdultFilter)
         StepTitle(stringResource(R.string.ct_mode_title))
         val modes = listOf(ColdTurkeyMode.SELECTED, ColdTurkeyMode.ALLOWLIST)
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {

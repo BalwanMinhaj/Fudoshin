@@ -434,4 +434,20 @@
     </plurals>
     <string name="home_cold_turkey_all">Blocking everything except the always-allowed apps</string>
     <string name="home_extend">Extend</string>
+
+    <!-- Adult filter: needed first, and the 24-hour turn-off (spec §3.6, §7.4) -->
+    <string name="filter_first_body">Cold turkeys and locked rules need the adult filter on, so they can\'t be got around by changing Private DNS.</string>
+    <string name="filter_first_action">Set up the filter</string>
+    <string name="filter_manage_title">Turning it off</string>
+    <string name="filter_turn_off">Turn off filter</string>
+    <string name="filter_turn_off_body">Turning the filter off takes 24 hours. Until then Unhooked keeps guarding Private DNS. You can cancel at any time.</string>
+    <string name="filter_turn_off_blocked">The filter can\'t be turned off during a cold turkey or while a rule is locked.</string>
+    <string name="filter_turning_off">Turning off in %1$s</string>
+    <string name="filter_turning_off_body">Until then Unhooked keeps guarding Private DNS. When the time is up you\'ll get a notification, and you can change Private DNS in Settings.</string>
+    <string name="filter_waiting">The 24 hours are up. The filter turns off when your cold turkey or locked rules end.</string>
+    <string name="filter_keep_on">Keep the filter on</string>
+    <string name="filter_confirm_title">Turn off the adult filter?</string>
+    <string name="filter_confirm_body">It turns off in 24 hours. Until then nothing changes, and you can cancel.</string>
+    <string name="filter_confirm_action">Start 24-hour countdown</string>
+    <string name="settings_filter_turning_off">Turns off in %1$s</string>
 </resources>

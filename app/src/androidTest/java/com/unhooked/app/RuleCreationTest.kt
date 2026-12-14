@@ -1,5 +1,6 @@
 package com.unhooked.app
 
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -9,6 +10,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.unhooked.app.TestSteps.filterGated
 import com.unhooked.app.TestSteps.finishOnboarding
 import com.unhooked.app.TestSteps.text
 import com.unhooked.app.TestSteps.waitFor
@@ -17,6 +19,8 @@ import com.unhooked.app.TestSteps.waitForText
 import com.unhooked.app.ui.components.SEARCH_TAG
 import com.unhooked.app.ui.rules.LOCK_BADGE_TAG
 import org.junit.After
+import org.junit.Assume.assumeFalse
+import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -77,7 +81,10 @@ class RuleCreationTest {
         compose.onNodeWithText(text(R.string.editor_next)).performClick()
 
         compose.onNodeWithText(text(R.string.editor_finish_title)).assertExists()
-        if (lock) compose.onNodeWithText(text(R.string.editor_lock_title)).performClick()
+        if (lock) {
+            assumeFalse("Private DNS isn't set to the filter here, so a lock can't start", compose.filterGated())
+            compose.onNodeWithText(text(R.string.editor_lock_title)).performClick()
+        }
         compose.onNodeWithText(text(R.string.editor_save)).performClick()
         if (lock) compose.onNodeWithText(text(R.string.editor_lock_confirm)).performClick()
 
@@ -96,6 +103,26 @@ class RuleCreationTest {
         compose.onNodeWithContentDescription(text(R.string.editor_delete)).performClick()
         compose.onNodeWithText(text(R.string.editor_delete_confirm)).performClick()
         compose.waitForText(R.string.rules_empty_title)
+    }
+
+    @Test
+    fun lock_needs_the_adult_filter() {
+        compose.onNodeWithText(text(R.string.tab_rules)).performClick()
+        compose.onNodeWithText(text(R.string.rules_add)).performClick()
+        compose.waitForText(R.string.rule_type_daily_limit)
+        compose.onNodeWithText(text(R.string.rule_type_daily_limit)).performClick()
+        compose.onNodeWithText(text(R.string.editor_next)).performClick()
+        compose.waitForTag(SEARCH_TAG)
+        compose.onNodeWithText(text(R.string.picker_show_system)).performClick()
+        compose.onNodeWithTag(SEARCH_TAG).performTextInput("Settings")
+        compose.waitForTag("app:$target")
+        compose.onNodeWithTag("app:$target").performClick()
+        compose.onNodeWithText(text(R.string.editor_next)).performClick()
+        compose.onNodeWithText(text(R.string.editor_next)).performClick()
+
+        assumeTrue("Private DNS is set to the filter here", compose.filterGated())
+        compose.onNodeWithText(text(R.string.editor_lock_title)).assertIsNotEnabled()
+        compose.onNodeWithText(text(R.string.filter_first_action)).assertExists()
     }
 
     @Test

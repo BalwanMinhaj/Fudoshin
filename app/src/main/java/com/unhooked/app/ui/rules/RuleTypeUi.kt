@@ -54,4 +54,5 @@ val RuleProblem.message: Int
         RuleProblem.LOCKED_DAYS_REMOVED -> R.string.problem_locked_days
         RuleProblem.LOCKED_TIME_LOOSENED -> R.string.problem_locked_time
         RuleProblem.LOCKED_LOCK_SHORTENED -> R.string.problem_locked_lock
+        RuleProblem.FILTER_OFF -> R.string.problem_ct_filter_off
     }

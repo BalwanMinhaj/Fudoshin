@@ -26,6 +26,15 @@ object TestSteps {
 
     fun ComposeTestRule.waitForTag(tag: String) = waitFor(hasTestTag(tag))
 
+    /**
+     * True when the screen says "Turn on the adult filter first": Private DNS isn't set to the
+     * filter on this device, so a cold turkey or new lock can't start (spec §7.4).
+     */
+    fun ComposeTestRule.filterGated(): Boolean {
+        waitForIdle()
+        return onAllNodes(hasText(text(R.string.problem_ct_filter_off))).fetchSemanticsNodes().isNotEmpty()
+    }
+
     /** Goes through onboarding without granting anything, ending on Home. */
     fun ComposeTestRule.finishOnboarding() {
         waitForText(R.string.onboarding_get_started)

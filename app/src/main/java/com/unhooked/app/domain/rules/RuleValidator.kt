@@ -23,6 +23,9 @@ enum class RuleProblem {
     LOCKED_DAYS_REMOVED,
     LOCKED_TIME_LOOSENED,
     LOCKED_LOCK_SHORTENED,
+
+    /** A new lock needs the adult filter on (spec §7.4). */
+    FILTER_OFF,
 }
 
 sealed interface RuleCheck {

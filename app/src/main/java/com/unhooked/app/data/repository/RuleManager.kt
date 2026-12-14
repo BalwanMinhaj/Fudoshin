@@ -1,6 +1,8 @@
 package com.unhooked.app.data.repository
 
+import com.unhooked.app.domain.filter.FilterGuard
 import com.unhooked.app.domain.model.Rule
+import com.unhooked.app.service.DnsFilterMonitor
 import com.unhooked.app.domain.rules.EditOutcome
 import com.unhooked.app.domain.rules.RuleCheck
 import com.unhooked.app.domain.rules.RuleEdits
@@ -20,12 +22,18 @@ import javax.inject.Singleton
 class RuleManager @Inject constructor(
     private val repository: RuleRepository,
     private val clock: TrustedClock,
+    private val filter: DnsFilterMonitor,
 ) {
     private val mutex = Mutex()
 
     /** Saves a new rule ([ruleId] 0) or an edit. Returns the saved id, or why it was refused. */
     suspend fun save(ruleId: Long, edited: Rule, addLockMs: Long): SaveResult = mutex.withLock {
         val stored = if (ruleId != 0L) repository.get(ruleId) else null
+        // Starting a lock needs the adult filter on; extending a running one doesn't (spec §7.4).
+        val startsLock = addLockMs > 0 && stored?.advanced(clock.stamp())?.isLocked != true
+        if (startsLock && !FilterGuard.allowsStartingProtection(filter.status.value)) {
+            return SaveResult.Rejected(RuleProblem.FILTER_OFF)
+        }
         when (val outcome = RuleEdits.save(stored, edited, addLockMs, clock.stamp())) {
             is EditOutcome.Rejected -> SaveResult.Rejected(outcome.problem)
             is EditOutcome.Ok -> {

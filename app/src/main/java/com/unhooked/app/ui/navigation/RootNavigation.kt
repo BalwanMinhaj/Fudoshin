@@ -116,10 +116,10 @@ private fun RootNavHost(startDestination: Any) {
             )
         }
         composable<RuleEditorRoute> {
-            RuleEditorScreen(onClose = { nav.popBackStack() })
+            RuleEditorScreen(onClose = { nav.popBackStack() }, onOpenAdultFilter = { nav.navigate(AdultFilterRoute) })
         }
         composable<ColdTurkeyRoute> {
-            ColdTurkeyScreen(onClose = { nav.popBackStack() })
+            ColdTurkeyScreen(onClose = { nav.popBackStack() }, onOpenAdultFilter = { nav.navigate(AdultFilterRoute) })
         }
     }
 }
