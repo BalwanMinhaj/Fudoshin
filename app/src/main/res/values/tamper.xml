@@ -18,6 +18,26 @@
         <item>Disable</item>
     </string-array>
 
+    <!--
+        Android's pages that grant Unhooked a permission. Each stays open while that permission is
+        missing, so it can be granted during protection; they can't take anything away.
+    -->
+    <string-array name="tamper_grant_device_admin">
+        <item>Activate this device admin app</item>
+        <item>Activate device admin app</item>
+    </string-array>
+    <string-array name="tamper_grant_usage_access">
+        <item>Permit usage access</item>
+        <item>Allow usage tracking</item>
+    </string-array>
+    <string-array name="tamper_grant_battery">
+        <item>always run in background</item>
+        <item>Stop optimizing battery usage</item>
+    </string-array>
+    <string-array name="tamper_grant_notifications">
+        <item>send you notifications</item>
+    </string-array>
+
     <!-- The Private DNS dialog. -->
     <string-array name="tamper_private_dns">
         <item>Private DNS provider hostname</item>

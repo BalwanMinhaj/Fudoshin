@@ -21,6 +21,7 @@ import com.unhooked.app.domain.tamper.TamperKind
 import com.unhooked.app.domain.tamper.TamperRules
 import com.unhooked.app.domain.tamper.WindowSource
 import com.unhooked.app.service.enforcement.Enforcer
+import com.unhooked.app.service.permissions.PermissionChecker
 import com.unhooked.app.service.tamper.ScreenReader
 import com.unhooked.app.ui.block.BlockActivity
 import dagger.hilt.android.AndroidEntryPoint
@@ -44,6 +45,7 @@ import javax.inject.Inject
 class BlockerAccessibilityService : AccessibilityService() {
 
     @Inject lateinit var enforcer: Enforcer
+    @Inject lateinit var permissions: PermissionChecker
 
     private var scope: CoroutineScope? = null
     private val handler = Handler(Looper.getMainLooper())
@@ -55,6 +57,9 @@ class BlockerAccessibilityService : AccessibilityService() {
     private val appLabel by lazy { getString(R.string.app_name) }
     private val phrases by lazy { ScreenReader.phrases(this) }
     private val protectedPackages by lazy { ScreenReader.protectedPackages(this) }
+    private val grantPhrasesByKind by lazy { ScreenReader.grantPhrases(this) }
+    private var grantPhrases: List<String> = emptyList()
+    private var grantPhrasesAt = 0L
 
     private val packageChanges = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -198,11 +203,22 @@ class BlockerAccessibilityService : AccessibilityService() {
             } catch (_: RuntimeException) {
                 continue
             }
-            val kind = TamperRules.check(source, title, texts, appLabel, protection, filterBroken, phrases) ?: continue
+            val kind = TamperRules.check(source, title, texts, appLabel, protection, filterBroken, phrases, missingGrantPhrases())
+                ?: continue
             closeGuarded(pkg, kind, protection.strictActive)
             return true
         }
         return false
+    }
+
+    /** Phrases of grant pages for permissions still missing; re-read every few seconds. */
+    private fun missingGrantPhrases(): List<String> {
+        val now = SystemClock.elapsedRealtime()
+        if (now - grantPhrasesAt > GRANT_CHECK_MS || grantPhrasesAt == 0L) {
+            grantPhrases = permissions.missingNow().flatMap { grantPhrasesByKind[it].orEmpty() }
+            grantPhrasesAt = now
+        }
+        return grantPhrases
     }
 
     /** Every app window's root with its title, the focused one first. */
@@ -256,5 +272,6 @@ class BlockerAccessibilityService : AccessibilityService() {
         const val RECHECK_MS = 400L
         const val DEBOUNCE_MS = 1_500L
         const val LAUNCH_DELAY_MS = 150L
+        const val GRANT_CHECK_MS = 3_000L
     }
 }

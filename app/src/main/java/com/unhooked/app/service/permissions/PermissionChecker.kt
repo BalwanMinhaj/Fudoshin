@@ -47,6 +47,9 @@ class PermissionChecker @Inject constructor(
         polled.value = readPolled()
     }
 
+    /** Permissions Android reports as not granted right now (the filter excluded). */
+    fun missingNow(): Set<PermissionKind> = readPolled().filterValues { !it }.keys
+
     private fun readPolled(): Map<PermissionKind, Boolean> = mapOf(
         PermissionKind.ACCESSIBILITY to isAccessibilityEnabled(),
         PermissionKind.USAGE_ACCESS to hasUsageAccess(),

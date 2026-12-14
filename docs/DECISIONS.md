@@ -115,6 +115,7 @@ The owner asked for the Rules screens to say more. Added:
 - **The Private DNS dialog stays open while the filter is broken** (off or a different hostname), so it can be fixed. Browsers are blocked and a high-priority notification shows until it is ("Adult filter is off. Tap to fix." opens the filter screen).
 - **Closing a guarded screen:** back (closes a dialog), home, then the block screen says what is protected and until when.
 - **Locking a rule warns when USB debugging is on**, like the cold turkey review (D3).
+- **Pages that grant Unhooked a missing permission stay open** during protection: device admin activation, the usage access switch, the battery dialog and the notification prompt. Each is let through only while that permission is missing, so a permission skipped during setup can still be granted, and these pages can't take anything away. Their phrases are in `tamper.xml` too.
 
 ## Emergency exits (Phase 9)
 

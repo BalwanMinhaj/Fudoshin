@@ -23,7 +23,8 @@ class TamperRulesTest {
         source: WindowSource = WindowSource.PROTECTED_APP,
         title: String? = null,
         filterBroken: Boolean = false,
-    ) = TamperRules.check(source, title, texts, "Unhooked", protection, filterBroken, phrases)
+        grants: List<String> = emptyList(),
+    ) = TamperRules.check(source, title, texts, "Unhooked", protection, filterBroken, phrases, grants)
 
     private fun t(vararg texts: String) = texts.map { ScreenText(it) }
 
@@ -87,6 +88,26 @@ class TamperRulesTest {
         assertNull(check(t("New tab", "Search or type URL"), source = WindowSource.BROWSER))
         // Browsers aren't Unhooked's pages even when they mention it.
         assertNull(check(t("Unhooked", "Uninstall"), source = WindowSource.BROWSER))
+    }
+
+    @Test
+    fun `pages granting a missing permission stay open`() {
+        val activate = listOf(
+            ScreenText("Activate device admin app?", dialog = true),
+            ScreenText("Unhooked", heading = true),
+            ScreenText("Activate this device admin app"),
+        )
+        assertNull(check(activate, grants = listOf("Activate this device admin app")))
+        // Once it's granted, the phrase isn't passed in and the page is guarded again.
+        assertEquals(TamperKind.APP_PAGE, check(activate))
+    }
+
+    @Test
+    fun `a grant phrase doesn't open other guarded screens`() {
+        assertEquals(
+            TamperKind.DEVELOPER_OPTIONS,
+            check(t("USB debugging", "Permit usage access"), filterOnly, grants = listOf("Permit usage access")),
+        )
     }
 
     @Test

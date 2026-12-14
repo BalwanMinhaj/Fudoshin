@@ -5,6 +5,7 @@ import android.view.accessibility.AccessibilityNodeInfo
 import com.unhooked.app.R
 import com.unhooked.app.domain.tamper.ScreenText
 import com.unhooked.app.domain.tamper.TamperPhrases
+import com.unhooked.app.service.permissions.PermissionKind
 
 /**
  * Collects the text of one window for the tamper rules. Web page content (WebView subtrees) is
@@ -59,6 +60,17 @@ object ScreenReader {
             dateTime = res.getStringArray(R.array.tamper_date_time).toList(),
             secureDns = res.getStringArray(R.array.tamper_secure_dns).toList(),
             developer = res.getStringArray(R.array.tamper_developer).toList(),
+        )
+    }
+
+    /** Phrases of the pages that grant each permission (see tamper.xml). */
+    fun grantPhrases(context: Context): Map<PermissionKind, List<String>> {
+        val res = context.resources
+        return mapOf(
+            PermissionKind.DEVICE_ADMIN to res.getStringArray(R.array.tamper_grant_device_admin).toList(),
+            PermissionKind.USAGE_ACCESS to res.getStringArray(R.array.tamper_grant_usage_access).toList(),
+            PermissionKind.BATTERY to res.getStringArray(R.array.tamper_grant_battery).toList(),
+            PermissionKind.NOTIFICATIONS to res.getStringArray(R.array.tamper_grant_notifications).toList(),
         )
     }
 

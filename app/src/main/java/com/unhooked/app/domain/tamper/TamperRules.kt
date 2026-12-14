@@ -51,6 +51,9 @@ object TamperRules {
     /**
      * @param filterBroken Private DNS is off or set to another hostname. The Private DNS dialog
      *   is then left open so it can be fixed; browsers are blocked until it is.
+     * @param grantPhrases Phrases of Android's pages that grant Unhooked a permission it doesn't
+     *   have yet (device admin activation, usage access, battery, notifications). Those pages stay
+     *   open so a skipped permission can still be granted; they can't take anything away.
      */
     fun check(
         source: WindowSource,
@@ -60,6 +63,7 @@ object TamperRules {
         protection: ProtectionState,
         filterBroken: Boolean,
         phrases: TamperPhrases,
+        grantPhrases: List<String> = emptyList(),
     ): TamperKind? {
         if (!protection.tamperGuardActive) return null
         fun contains(list: List<String>) = texts.any { t -> list.any { t.text.contains(it, ignoreCase = true) } }
@@ -67,7 +71,7 @@ object TamperRules {
         return when (source) {
             WindowSource.BROWSER -> if (contains(phrases.secureDns)) TamperKind.BROWSER_SECURE_DNS else null
             WindowSource.PROTECTED_APP -> when {
-                isAboutApp(windowTitle, texts, appLabel, phrases.appActions) -> TamperKind.APP_PAGE
+                isAboutApp(windowTitle, texts, appLabel, phrases.appActions) && !contains(grantPhrases) -> TamperKind.APP_PAGE
                 !filterBroken && contains(phrases.privateDns) -> TamperKind.PRIVATE_DNS
                 contains(phrases.developer) -> TamperKind.DEVELOPER_OPTIONS
                 protection.strictActive && contains(phrases.dateTime) -> TamperKind.DATE_TIME
