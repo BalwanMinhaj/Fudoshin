@@ -63,7 +63,7 @@ class RuleCreationTest {
     /** Type → apps → configure (default 30 min) → finish, optionally locking it. */
     private fun createDailyLimit(lock: Boolean) {
         compose.onNodeWithText(text(R.string.tab_rules)).performClick()
-        compose.onNodeWithText(text(R.string.rules_add)).performClick()
+        compose.onNodeWithContentDescription(text(R.string.rules_add)).performClick()
 
         compose.waitForText(R.string.rule_type_daily_limit)
         compose.onNodeWithText(text(R.string.rule_type_daily_limit)).performClick()
@@ -95,7 +95,7 @@ class RuleCreationTest {
     fun create_daily_limit_rule() {
         createDailyLimit(lock = false)
         compose.onNodeWithText(summary30).assertExists()
-        compose.onNodeWithTag(LOCK_BADGE_TAG).assertDoesNotExist()
+        compose.onNodeWithTag(LOCK_BADGE_TAG, useUnmergedTree = true).assertDoesNotExist()
 
         // An unlocked rule can be deleted.
         compose.onNodeWithText(summary30).performClick()
@@ -108,7 +108,7 @@ class RuleCreationTest {
     @Test
     fun lock_needs_the_adult_filter() {
         compose.onNodeWithText(text(R.string.tab_rules)).performClick()
-        compose.onNodeWithText(text(R.string.rules_add)).performClick()
+        compose.onNodeWithContentDescription(text(R.string.rules_add)).performClick()
         compose.waitForText(R.string.rule_type_daily_limit)
         compose.onNodeWithText(text(R.string.rule_type_daily_limit)).performClick()
         compose.onNodeWithText(text(R.string.editor_next)).performClick()
@@ -128,7 +128,7 @@ class RuleCreationTest {
     @Test
     fun locked_rule_shows_its_lock_and_cant_be_deleted() {
         createDailyLimit(lock = true)
-        compose.onNodeWithTag(LOCK_BADGE_TAG).assertExists()
+        compose.onNodeWithTag(LOCK_BADGE_TAG, useUnmergedTree = true).assertExists()
 
         compose.onNodeWithText(summary30).performClick()
         compose.waitForText(R.string.editor_title_edit)

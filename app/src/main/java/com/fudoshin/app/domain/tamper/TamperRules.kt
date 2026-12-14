@@ -34,6 +34,8 @@ data class TamperPhrases(
     val appActions: List<String>,
     val privateDns: List<String>,
     val dateTime: List<String>,
+    /** Titles of the date and time page. Matched exactly against the window title or a heading. */
+    val dateTimeTitles: List<String>,
     val secureDns: List<String>,
     val developer: List<String>,
 )
@@ -80,10 +82,16 @@ object TamperRules {
                     !(appInfoPass && texts.none { it.dialog }) -> TamperKind.APP_PAGE
                 !filterBroken && contains(phrases.privateDns) -> TamperKind.PRIVATE_DNS
                 contains(phrases.developer) -> TamperKind.DEVELOPER_OPTIONS
-                protection.strictActive && contains(phrases.dateTime) -> TamperKind.DATE_TIME
+                protection.strictActive &&
+                    (contains(phrases.dateTime) || isTitled(windowTitle, texts, phrases.dateTimeTitles)) -> TamperKind.DATE_TIME
                 else -> null
             }
         }
+    }
+
+    private fun isTitled(windowTitle: String?, texts: List<ScreenText>, titles: List<String>): Boolean {
+        fun matches(text: String) = titles.any { text.trim().equals(it, ignoreCase = true) }
+        return windowTitle?.let(::matches) == true || texts.any { it.heading && matches(it.text) }
     }
 
     private fun isAboutApp(windowTitle: String?, texts: List<ScreenText>, label: String, actions: List<String>): Boolean {

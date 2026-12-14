@@ -27,12 +27,31 @@ class DnsFilterMonitor @Inject constructor(
 
     private var registered = false
 
+    /**
+     * The default network and its properties, as the callback last reported them. Android tells
+     * apps without the INTERNET permission (Fudoshin has none) that there's no active network, so
+     * [ConnectivityManager.getActiveNetwork] alone would read "no network" every time.
+     */
+    @Volatile private var defaultNetwork: Network? = null
+    @Volatile private var latest: LinkProperties? = null
+
     private val callback = object : ConnectivityManager.NetworkCallback() {
+        override fun onAvailable(network: Network) {
+            defaultNetwork = network
+            _status.value = readNow()
+        }
+
         override fun onLinkPropertiesChanged(network: Network, linkProperties: LinkProperties) {
+            defaultNetwork = network
+            latest = linkProperties
             _status.value = statusOf(linkProperties)
         }
 
         override fun onLost(network: Network) {
+            if (network == defaultNetwork) {
+                defaultNetwork = null
+                latest = null
+            }
             _status.value = readNow()
         }
     }
@@ -52,9 +71,9 @@ class DnsFilterMonitor @Inject constructor(
     }
 
     private fun readNow(): FilterStatus {
-        val network = connectivity.activeNetwork ?: return FilterStatus.NO_NETWORK
-        val properties = connectivity.getLinkProperties(network) ?: return FilterStatus.NO_NETWORK
-        return statusOf(properties)
+        val network = defaultNetwork ?: connectivity.activeNetwork
+        val properties = network?.let { connectivity.getLinkProperties(it) } ?: latest
+        return properties?.let(::statusOf) ?: FilterStatus.NO_NETWORK
     }
 
     private fun statusOf(properties: LinkProperties): FilterStatus =

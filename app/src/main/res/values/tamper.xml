@@ -57,6 +57,16 @@
         <item>Use network-provided time zone</item>
     </string-array>
 
+    <!--
+        Titles of the date and time page itself. Android 14 and later can hide its switches from
+        apps like Fudoshin (they're marked accessibility-data-sensitive), so the page is also
+        known by its title. Matched exactly, so the System page's "Date & time" row stays usable.
+    -->
+    <string-array name="tamper_date_time_titles">
+        <item>Date &amp; time</item>
+        <item>Date and time</item>
+    </string-array>
+
     <!-- Browser settings that would get around Private DNS. Web pages themselves are not read. -->
     <string-array name="tamper_secure_dns">
         <item>Use secure DNS</item>

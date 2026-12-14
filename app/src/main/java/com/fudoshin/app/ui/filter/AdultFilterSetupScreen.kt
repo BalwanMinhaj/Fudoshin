@@ -120,7 +120,9 @@ fun AdultFilterSetupScreen(
             ) {
                 HeroIcon(icon = Icons.Outlined.FilterAlt, size = 96.dp)
                 Text(
-                    text = stringResource(R.string.filter_title),
+                    text = stringResource(
+                        if (guard == null || guard == FilterGuard.NotEnabled) R.string.filter_title else R.string.filter_title_enabled,
+                    ),
                     style = MaterialTheme.typography.headlineMedium,
                     modifier = Modifier.semantics { heading() },
                 )

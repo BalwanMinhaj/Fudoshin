@@ -97,4 +97,17 @@ class RuleStatusTest {
         assertNull(WeeklyMask.schedule(hm(9), hm(10), emptySet()).minutesUntilBlocked(0))
         assertEquals(0, mask.minutesUntilBlocked(6 * 24 * 60 + hm(9, 30)))
     }
+
+    @Test
+    fun `an emergency exit pause replaces blocking statuses only`() {
+        val pauseEnds = at(DayOfWeek.MONDAY, 23, 25)
+        val blocking = RuleStatus.of(schedule(hm(22), hm(7)), emptyMap(), at(DayOfWeek.MONDAY, 23, 10), UTC, pauseEnds)
+        assertEquals(RuleStatus.ExitPause(pauseEnds), blocking)
+
+        val allowed = RuleStatus.of(schedule(hm(22), hm(7)), emptyMap(), at(DayOfWeek.MONDAY, 12), UTC, at(DayOfWeek.MONDAY, 12, 15))
+        assertEquals(RuleStatus.AllowedNow(at(DayOfWeek.MONDAY, 22)), allowed)
+
+        val ended = RuleStatus.of(schedule(hm(22), hm(7)), emptyMap(), at(DayOfWeek.MONDAY, 23, 30), UTC, pauseEnds)
+        assertEquals(RuleStatus.BlockingNow(at(DayOfWeek.TUESDAY, 7)), ended)
+    }
 }

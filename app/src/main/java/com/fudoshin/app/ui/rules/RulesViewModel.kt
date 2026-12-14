@@ -3,6 +3,7 @@ package com.fudoshin.app.ui.rules
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.fudoshin.app.data.apps.AppCatalog
+import com.fudoshin.app.data.repository.EmergencyExitManager
 import com.fudoshin.app.data.repository.RuleManager
 import com.fudoshin.app.data.repository.RuleRepository
 import com.fudoshin.app.data.repository.TodayUsage
@@ -50,6 +51,7 @@ data class RuleCardState(
 class RulesViewModel @Inject constructor(
     repository: RuleRepository,
     catalog: AppCatalog,
+    exitManager: EmergencyExitManager,
     private val todayUsage: TodayUsage,
     private val manager: RuleManager,
     private val clock: TrustedClock,
@@ -61,10 +63,11 @@ class RulesViewModel @Inject constructor(
     val cards: StateFlow<List<RuleCardState>?> = combine(
         repository.rules,
         catalog.labels,
+        exitManager.state,
         everyMinute(),
         refreshes,
-    ) { rules, labels, _, _ -> rules to labels }
-        .map { (rules, labels) -> buildCards(rules, labels) }
+    ) { rules, labels, exits, _, _ -> Triple(rules, labels, exits.pauseUntilTrusted) }
+        .map { (rules, labels, pauseUntil) -> buildCards(rules, labels, pauseUntil) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     private val _problems = Channel<RuleProblem>(Channel.BUFFERED)
@@ -81,7 +84,7 @@ class RulesViewModel @Inject constructor(
         }
     }
 
-    private suspend fun buildCards(rules: List<Rule>, labels: Map<String, String>): List<RuleCardState> {
+    private suspend fun buildCards(rules: List<Rule>, labels: Map<String, String>, pauseUntil: Long?): List<RuleCardState> {
         if (rules.isEmpty()) return emptyList()
         val zone = ZoneId.systemDefault()
         val usage = todayUsage.get(zone)
@@ -94,7 +97,7 @@ class RulesViewModel @Inject constructor(
                 apps = rule.targetPackages
                     .map { RuleApp(it, labels[it] ?: it) }
                     .sortedBy { it.label.lowercase() },
-                status = RuleStatus.of(rule, usage, now.trusted, zone),
+                status = RuleStatus.of(rule, usage, now.trusted, zone, pauseUntil),
                 lockEndsAt = rule.lock?.endsAtTrusted(now.trusted),
                 lockLeftMs = rule.lock?.remainingMs,
                 todayBlocked = WeeklyMask.of(rule)?.blockedRangesOn(local.dayOfWeek),

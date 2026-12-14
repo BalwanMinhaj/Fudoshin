@@ -99,6 +99,7 @@
 
     <!-- Adult filter setup (spec §7.4) -->
     <string name="filter_title">Turn on the adult filter</string>
+    <string name="filter_title_enabled">Adult filter</string>
     <string name="filter_intro">Android has a built-in setting called Private DNS. Pointing it to CleanBrowsing\'s free Family filter blocks adult sites in every browser and app, and turns on SafeSearch for Google, Bing and YouTube.</string>
     <string name="filter_speed_note">Android handles it, so your internet stays as fast as before. Fudoshin doesn\'t see your browsing.</string>
     <string name="filter_hostname_label">Hostname</string>
@@ -159,6 +160,7 @@
     <string name="status_blocking_always">Blocking now</string>
     <string name="status_allowed_until">Allowed now. Blocks at %1$s.</string>
     <string name="status_allowed_always">Allowed now</string>
+    <string name="status_exit_pause">Emergency exit: not blocking until %1$s</string>
     <string name="status_time_other_day">%1$s %2$s</string>
     <string name="rules_lock_left">Locked · %1$s left · until %2$s</string>
     <string name="timeline_description">Today: blocked %1$s</string>
@@ -336,8 +338,8 @@
     <string name="block_title_blocked">Blocked for now</string>
     <string name="block_body_schedule">Scheduled block: %1$s.</string>
     <string name="block_title_window">Not allowed right now</string>
-    <string name="block_body_window">%1$s only allows this app at set times. It opens at %2$s.</string>
-    <string name="block_body_window_never">%1$s only allows this app at set times.</string>
+    <string name="block_body_window">This app is only allowed at set times (rule: %1$s). It opens at %2$s.</string>
+    <string name="block_body_window_never">This app is only allowed at set times (rule: %1$s).</string>
     <string name="block_title_cold_turkey">Cold turkey: %1$s left</string>
     <string name="block_body_cold_turkey">Ends %1$s. A cold turkey can\'t be stopped early.</string>
     <string name="block_title_filter">Browsers are blocked</string>

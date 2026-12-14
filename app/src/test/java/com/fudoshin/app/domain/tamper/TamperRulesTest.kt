@@ -11,6 +11,7 @@ class TamperRulesTest {
         appActions = listOf("Force stop", "Uninstall", "Deactivate this device admin app"),
         privateDns = listOf("Private DNS provider hostname"),
         dateTime = listOf("Set time automatically", "Automatic date & time"),
+        dateTimeTitles = listOf("Date & time", "Date and time"),
         secureDns = listOf("Use secure DNS", "DNS over HTTPS"),
         developer = listOf("USB debugging", "Wireless debugging"),
     )
@@ -76,6 +77,17 @@ class TamperRulesTest {
         val page = t("Date & time", "Set time automatically")
         assertEquals(TamperKind.DATE_TIME, check(page, strict))
         assertNull(check(page, filterOnly))
+    }
+
+    @Test
+    fun `date and time page is known by its title when its switches are hidden`() {
+        // Android 17 hides the automatic time switches from Fudoshin; only the rest is readable.
+        val rest = t("Navigate up", "Date", "December 14, 2026", "Time", "Time zone")
+        assertEquals(TamperKind.DATE_TIME, check(rest, title = "Date & time"))
+        assertEquals(TamperKind.DATE_TIME, check(listOf(ScreenText("Date & time", heading = true)) + rest))
+        assertNull(check(rest, filterOnly, title = "Date & time"))
+        // The System page only lists it as a row.
+        assertNull(check(t("System", "Languages", "Date & time", "GMT+01:00"), title = "System"))
     }
 
     @Test

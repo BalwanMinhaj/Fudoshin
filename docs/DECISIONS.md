@@ -34,6 +34,7 @@ Comparing lengths isn't enough. Moving a 22:00–07:00 block to 08:00–18:00 ma
 
 - **Match only pages about Fudoshin**, using the page heading/title or a dialog that names Fudoshin. Don't block every Settings screen that merely lists it. This keeps the Accessibility list, which TalkBack users need, and the Apps list usable.
 - **Guard Developer options**, including USB debugging and Wireless debugging, while `tamperGuardActive`.
+- **Know the date & time page by its title too.** On Android 17 its "Automatic date and time" and "Automatic time zone" switches are marked accessibility-data-sensitive, so Android hides them from services that aren't accessibility tools, Fudoshin included. The page is also matched by its exact window title or page heading ("Date & time"), so the System page, which only lists it, stays usable.
 - **Warn before starting** a cold turkey, a locked rule or the filter if USB debugging is already on.
 - **"How protection works" states the known limits:** safe mode, ADB (if debugging was already on), and factory reset can get past protection. No app can fully prevent these. The page also covers networks that block DNS-over-TLS (port 853), which have no internet while the filter is on (mobile data still works), and that work profiles aren't supported.
 

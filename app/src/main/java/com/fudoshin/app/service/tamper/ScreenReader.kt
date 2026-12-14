@@ -21,6 +21,8 @@ object ScreenReader {
         ":id/action_bar_title",
         ":id/toolbar_title",
         ":id/collapsing_toolbar_title",
+        // Android's Settings puts the page title on its collapsing toolbar as a description.
+        ":id/collapsing_toolbar",
     )
     private val DIALOG_IDS = listOf(":id/alertTitle", ":id/message")
     private const val WEB_VIEW = "android.webkit.WebView"
@@ -58,6 +60,7 @@ object ScreenReader {
             appActions = res.getStringArray(R.array.tamper_app_actions).toList(),
             privateDns = res.getStringArray(R.array.tamper_private_dns).toList(),
             dateTime = res.getStringArray(R.array.tamper_date_time).toList(),
+            dateTimeTitles = res.getStringArray(R.array.tamper_date_time_titles).toList(),
             secureDns = res.getStringArray(R.array.tamper_secure_dns).toList(),
             developer = res.getStringArray(R.array.tamper_developer).toList(),
         )

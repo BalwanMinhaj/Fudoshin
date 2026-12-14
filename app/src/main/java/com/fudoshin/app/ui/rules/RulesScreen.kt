@@ -103,7 +103,8 @@ fun RulesScreen(
             ExtendedFloatingActionButton(
                 onClick = { onOpenRule(0) },
                 expanded = fabExpanded,
-                icon = { Icon(Icons.Filled.Add, contentDescription = null) },
+                // The extended FAB hides its text from screen readers and reads the icon's description.
+                icon = { Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.rules_add)) },
                 text = { Text(stringResource(R.string.rules_add)) },
             )
         },
@@ -235,6 +236,12 @@ private fun StatusLine(card: RuleCardState, format: Formats) {
             scheme.secondaryContainer,
             scheme.onSecondaryContainer,
         )
+        is RuleStatus.ExitPause -> StatusChip(
+            Icons.Outlined.PauseCircle,
+            stringResource(R.string.status_exit_pause, format.timeSoon(status.untilTrusted, now)),
+            scheme.tertiaryContainer,
+            scheme.onTertiaryContainer,
+        )
         is RuleStatus.LimitLeft -> Column(
             modifier = Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
             verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -317,11 +324,12 @@ private fun LockBadge(text: String) {
 
 @Composable
 private fun EmptyRules(modifier: Modifier = Modifier) {
+    var helpExpanded by rememberSaveable { mutableStateOf(true) }
     Column(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 24.dp, vertical = 16.dp),
+            .padding(start = 24.dp, end = 24.dp, top = 16.dp, bottom = 96.dp), // room for the FAB
         verticalArrangement = Arrangement.spacedBy(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -338,7 +346,7 @@ private fun EmptyRules(modifier: Modifier = Modifier) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
-        RulesHelpCard(expanded = true, onExpandedChange = {}, modifier = Modifier.widthIn(max = ContentMaxWidth))
+        RulesHelpCard(helpExpanded, { helpExpanded = it }, Modifier.widthIn(max = ContentMaxWidth))
     }
 }
 

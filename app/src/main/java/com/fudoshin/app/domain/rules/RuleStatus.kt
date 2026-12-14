@@ -28,8 +28,24 @@ sealed interface RuleStatus {
     /** A schedule or allowed window not blocking now. [nextBlockTrusted] is null if it never blocks. */
     data class AllowedNow(val nextBlockTrusted: Long?) : RuleStatus
 
+    /** Would be blocking, but an emergency exit pauses time rules until [untilTrusted]. */
+    data class ExitPause(val untilTrusted: Long) : RuleStatus
+
     companion object {
-        fun of(rule: Rule, usageTodayMs: Map<String, Long>, nowTrusted: Long, zone: ZoneId): RuleStatus {
+        /** @param exitPauseUntilTrusted when a running emergency-exit pause ends, or null. */
+        fun of(
+            rule: Rule,
+            usageTodayMs: Map<String, Long>,
+            nowTrusted: Long,
+            zone: ZoneId,
+            exitPauseUntilTrusted: Long? = null,
+        ): RuleStatus {
+            val status = withoutPause(rule, usageTodayMs, nowTrusted, zone)
+            val paused = exitPauseUntilTrusted != null && nowTrusted < exitPauseUntilTrusted
+            return if (paused && (status is BlockingNow || status is LimitReached)) ExitPause(exitPauseUntilTrusted) else status
+        }
+
+        private fun withoutPause(rule: Rule, usageTodayMs: Map<String, Long>, nowTrusted: Long, zone: ZoneId): RuleStatus {
             if (!rule.enabled) return Paused
             val local = nowTrusted.atZone(zone)
             return when (rule.type) {
