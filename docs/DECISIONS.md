@@ -67,3 +67,14 @@ These fill gaps the spec leaves open. None changes a **[DECIDED]** item.
 - **Today card:** each app's time is the larger of Unhooked's own count (from Phase 5) and Android's usage records. Either can miss time, and neither adds any.
 - **Rule names** default to the apps' names ("Instagram, YouTube +2"). The user can type their own.
 - **UI tests** run through AndroidX Test Orchestrator with `clearPackageData`, so each test starts from a fresh install. They wipe Unhooked's data on the device they run on.
+
+## More informative Rules (2026-12-14)
+
+The owner asked for the Rules screens to say more. Added:
+
+- **Live status on every rule card**, recomputed each minute: "Blocking now, until 07:00", "Allowed now. Blocks at 22:00.", "12 min left today" with a bar, "Limit reached. Blocked until 00:00.", "Not active today", "Paused".
+- **Today's timeline** on schedule and allowed-window cards: a 24-hour bar with the blocked stretches and a marker for now. Screen readers hear the blocked times as text.
+- **Lock time left** on locked cards ("Locked · 6 d 4 h left · until …").
+- **"How rules work"**, a foldable card on the Rules tab (open on the empty screen).
+- **In the editor**: an example under each rule type, the rule in plain words while configuring and before saving ("Instagram and YouTube are blocked from 22:00 to 07:00 the next day, every day."), and, when locking, what a lock still allows and what it doesn't.
+- Card usage is the same merged "today" figure Home shows (Unhooked's count and Android's, larger per app).

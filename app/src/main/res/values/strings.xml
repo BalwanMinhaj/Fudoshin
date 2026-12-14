@@ -145,9 +145,35 @@
     <string name="rules_empty_title">No rules yet</string>
     <string name="rules_empty_body">Rules limit when and how long you can use an app.</string>
     <string name="rules_add">Add rule</string>
-    <string name="rules_paused">Paused</string>
     <string name="rules_locked_until">Locked until %1$s</string>
     <string name="rules_more_apps">+%1$d</string>
+
+    <!-- What a rule is doing now (rule cards) -->
+    <string name="status_paused">Paused. Not blocking anything.</string>
+    <string name="status_not_today">Not active today</string>
+    <string name="status_limit_left">%1$s left today</string>
+    <string name="status_limit_left_detail">%1$s used of %2$s</string>
+    <string name="status_limit_reached">Limit reached. Blocked until %1$s.</string>
+    <string name="status_blocking_until">Blocking now, until %1$s</string>
+    <string name="status_blocking_always">Blocking now</string>
+    <string name="status_allowed_until">Allowed now. Blocks at %1$s.</string>
+    <string name="status_allowed_always">Allowed now</string>
+    <string name="status_time_other_day">%1$s %2$s</string>
+    <string name="rules_lock_left">Locked · %1$s left · until %2$s</string>
+    <string name="timeline_description">Today: blocked %1$s</string>
+    <string name="timeline_description_none">Today: not blocked</string>
+    <string name="timeline_range">%1$s to %2$s</string>
+
+    <!-- How rules work (Rules tab) -->
+    <string name="rules_help_title">How rules work</string>
+    <string name="rules_help_show">Show</string>
+    <string name="rules_help_hide">Hide</string>
+    <string name="rules_help_limit">Daily limit: a set amount of time each day, shared by all apps in the rule. When it runs out, they\'re blocked until midnight. You get a warning 5 minutes before.</string>
+    <string name="rules_help_schedule">Scheduled block: apps are blocked between two times, like 22:00 to 07:00.</string>
+    <string name="rules_help_window">Allowed window: apps can only be used between two times, and are blocked the rest of the day.</string>
+    <string name="rules_help_lock">Locked rules can\'t be deleted, paused or loosened until the lock ends. You can still make them stricter.</string>
+    <string name="rules_help_exits">Emergency exits pause all time rules for 15 minutes, twice a month. They never stop a cold turkey.</string>
+    <string name="rules_help_service">Rules only block apps while Unhooked\'s accessibility service is on.</string>
 
     <!-- Rule types -->
     <string name="rule_type_daily_limit">Daily limit</string>
@@ -156,6 +182,47 @@
     <string name="rule_type_schedule_body">Block apps at set times, like at night.</string>
     <string name="rule_type_window">Allowed window</string>
     <string name="rule_type_window_body">Allow apps only at set times.</string>
+    <string name="rule_type_daily_limit_example">For example: 30 minutes of social media a day</string>
+    <string name="rule_type_schedule_example">For example: no YouTube from 22:00 to 07:00</string>
+    <string name="rule_type_window_example">For example: games only from 18:00 to 19:00</string>
+
+    <!-- Plain-words description of a rule -->
+    <string name="apps_one">%1$s</string>
+    <string name="apps_two">%1$s and %2$s</string>
+    <plurals name="apps_more">
+        <item quantity="one">%1$s, %2$s and %3$d more app</item>
+        <item quantity="other">%1$s, %2$s and %3$d more apps</item>
+    </plurals>
+    <string name="apps_none">The apps you choose</string>
+    <string name="days_phrase_every_day">every day</string>
+    <string name="days_phrase_weekdays">on weekdays</string>
+    <string name="days_phrase_weekends">at weekends</string>
+    <string name="days_phrase_list">on %1$s</string>
+    <string name="time_next_day">%1$s the next day</string>
+    <plurals name="explain_limit">
+        <item quantity="one">You can use %1$s for %2$s a day, %3$s. After that it\'s blocked until midnight.</item>
+        <item quantity="other">You can use %1$s for %2$s a day in total, %3$s. After that they\'re all blocked until midnight.</item>
+    </plurals>
+    <plurals name="explain_schedule">
+        <item quantity="one">%1$s is blocked from %2$s to %3$s, %4$s.</item>
+        <item quantity="other">%1$s are blocked from %2$s to %3$s, %4$s.</item>
+    </plurals>
+    <plurals name="explain_window">
+        <item quantity="one">%1$s can only be used from %2$s to %3$s, %4$s. It\'s blocked the rest of those days.</item>
+        <item quantity="other">%1$s can only be used from %2$s to %3$s, %4$s. They\'re blocked the rest of those days.</item>
+    </plurals>
+    <string name="explain_other_days_free">On other days there\'s no limit.</string>
+    <string name="explain_warning">You\'ll get a warning 5 minutes before the time is up.</string>
+    <string name="explain_title">In plain words</string>
+
+    <!-- Lock details -->
+    <string name="lock_can_title">While locked, you can</string>
+    <string name="lock_cant_title">You can\'t</string>
+    <string name="lock_can_limit">Add apps, lower the limit, add days, and lock it for longer.</string>
+    <string name="lock_can_time">Add apps, block more of the day, add days, and lock it for longer.</string>
+    <string name="lock_cant_limit">Delete or pause it, remove apps, raise the limit, or remove days.</string>
+    <string name="lock_cant_time">Delete or pause it, remove apps, or free up any blocked time.</string>
+    <string name="lock_exits_note">Emergency exits can still pause it for 15 minutes, twice a month.</string>
 
     <!-- Rule summaries: "30 min a day · Weekdays" -->
     <string name="rule_summary_limit">%1$s a day</string>
@@ -172,6 +239,8 @@
     <string name="duration_minutes">%1$d min</string>
     <string name="duration_hours">%1$d h</string>
     <string name="duration_hours_minutes">%1$d h %2$d min</string>
+    <string name="duration_days">%1$d d</string>
+    <string name="duration_days_hours">%1$d d %2$d h</string>
     <plurals name="duration_days">
         <item quantity="one">%d day</item>
         <item quantity="other">%d days</item>

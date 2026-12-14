@@ -15,6 +15,7 @@ import com.unhooked.app.TestSteps.waitFor
 import com.unhooked.app.TestSteps.waitForTag
 import com.unhooked.app.TestSteps.waitForText
 import com.unhooked.app.ui.components.SEARCH_TAG
+import com.unhooked.app.ui.rules.LOCK_BADGE_TAG
 import org.junit.After
 import org.junit.Before
 import org.junit.Rule
@@ -87,7 +88,7 @@ class RuleCreationTest {
     fun create_daily_limit_rule() {
         createDailyLimit(lock = false)
         compose.onNodeWithText(summary30).assertExists()
-        compose.onNodeWithText(text(R.string.rules_locked_until, ""), substring = true).assertDoesNotExist()
+        compose.onNodeWithTag(LOCK_BADGE_TAG).assertDoesNotExist()
 
         // An unlocked rule can be deleted.
         compose.onNodeWithText(summary30).performClick()
@@ -100,7 +101,7 @@ class RuleCreationTest {
     @Test
     fun locked_rule_shows_its_lock_and_cant_be_deleted() {
         createDailyLimit(lock = true)
-        compose.onNodeWithText(text(R.string.rules_locked_until, ""), substring = true).assertExists()
+        compose.onNodeWithTag(LOCK_BADGE_TAG).assertExists()
 
         compose.onNodeWithText(summary30).performClick()
         compose.waitForText(R.string.editor_title_edit)

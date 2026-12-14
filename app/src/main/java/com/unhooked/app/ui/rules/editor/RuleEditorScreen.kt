@@ -85,8 +85,12 @@ import com.unhooked.app.ui.components.HeroIcon
 import com.unhooked.app.ui.components.StepSlider
 import com.unhooked.app.ui.format.Formats
 import com.unhooked.app.ui.format.formats
+import com.unhooked.app.ui.rules.DayTimeline
+import com.unhooked.app.ui.rules.ExplainCard
+import com.unhooked.app.ui.rules.LockRulesText
 import com.unhooked.app.ui.rules.message
 import com.unhooked.app.ui.rules.ui
+import com.unhooked.app.domain.rules.WeeklyMask
 import java.time.DayOfWeek
 import kotlin.math.roundToInt
 
@@ -286,6 +290,7 @@ private fun TypeCard(type: RuleType, selected: Boolean, enabled: Boolean, onClic
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(stringResource(ui.title), style = MaterialTheme.typography.titleMedium)
                 Text(stringResource(ui.body), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(ui.example), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             RadioButton(selected = selected, onClick = null, enabled = enabled)
         }
@@ -368,6 +373,15 @@ private fun ConfigureStep(state: EditorState, format: Formats, viewModel: RuleEd
             onToggle = viewModel::toggleDay,
         )
         ProblemText(state)
+        if (state.stepProblem == null) {
+            val rule = draft.toRule(name = "", enabled = true)
+            ExplainCard(
+                rule = rule,
+                labels = state.labelsOf(draft.packages),
+                format = format,
+                todayBlocked = WeeklyMask.of(rule)?.blockedRangesOn(java.time.LocalDate.now().dayOfWeek),
+            )
+        }
     }
 }
 
@@ -509,6 +523,15 @@ private fun FinishStep(state: EditorState, format: Formats, viewModel: RuleEdito
                     )
                 }
             }
+            val rule = draft.toRule(name = "", enabled = true)
+            Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                format.explain(rule, state.labelsOf(draft.packages)).forEach {
+                    Text(it, style = MaterialTheme.typography.bodyMedium)
+                }
+                WeeklyMask.of(rule)?.let { mask ->
+                    DayTimeline(mask.blockedRangesOn(java.time.LocalDate.now().dayOfWeek), format)
+                }
+            }
         }
         OutlinedTextField(
             value = draft.name,
@@ -553,6 +576,9 @@ private fun LockCard(state: EditorState, format: Formats, viewModel: RuleEditorV
             }
             if (!extending) {
                 Text(stringResource(R.string.editor_lock_body), style = MaterialTheme.typography.bodyMedium)
+            }
+            if (draft.lockOn || extending) {
+                draft.type?.let { LockRulesText(it) }
             }
             if (draft.lockOn) {
                 val days = format.days(draft.lockDays)

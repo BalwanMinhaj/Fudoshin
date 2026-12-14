@@ -102,6 +102,12 @@ data class EditorState(
     val isNew: Boolean get() = ruleId == 0L
     val isLocked: Boolean get() = lockEndsAt != null
 
+    /** App names for [packages], sorted, for plain-words descriptions. */
+    fun labelsOf(packages: Set<String>): List<String> {
+        val byPackage = apps.orEmpty().associate { it.packageName to it.label }
+        return packages.map { byPackage[it] ?: it }.sortedBy { it.lowercase() }
+    }
+
     /** The problem to show on [step], if it belongs to this step or an earlier one. */
     val stepProblem: RuleProblem? get() = problem?.takeIf { it.step <= step }
 

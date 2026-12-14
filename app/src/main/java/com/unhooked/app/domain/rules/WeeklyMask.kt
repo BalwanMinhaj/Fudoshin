@@ -32,6 +32,34 @@ class WeeklyMask private constructor(private val bits: BitSet) {
         return null
     }
 
+    /** Minutes from [minuteOfWeek] until a block starts, 0 if blocked now, or null if never blocked. */
+    fun minutesUntilBlocked(minuteOfWeek: Int): Int? {
+        for (offset in 0 until MINUTES_PER_WEEK) {
+            if (contains(minuteOfWeek + offset)) return offset
+        }
+        return null
+    }
+
+    /**
+     * The blocked stretches of one day, as minute ranges within 0 until 1440
+     * (e.g. 0..419 and 1320..1439 for a 22:00–07:00 schedule).
+     */
+    fun blockedRangesOn(day: DayOfWeek): List<IntRange> {
+        val dayStart = (day.value - 1) * MINUTES_PER_DAY
+        val ranges = ArrayList<IntRange>()
+        var start = -1
+        for (m in 0 until MINUTES_PER_DAY) {
+            val blocked = bits[dayStart + m]
+            if (blocked && start < 0) start = m
+            if (!blocked && start >= 0) {
+                ranges += start until m
+                start = -1
+            }
+        }
+        if (start >= 0) ranges += start until MINUTES_PER_DAY
+        return ranges
+    }
+
     val isEmpty: Boolean get() = bits.isEmpty
 
     companion object {

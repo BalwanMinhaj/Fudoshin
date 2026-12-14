@@ -91,6 +91,77 @@ class Formats(
         else -> resources.getString(R.string.rule_name_more, labels[0], labels[1], labels.size - 2)
     }
 
+    /** A time left: "12 min", "3 h 20 min", "6 d 4 h". Rounds up to the next minute, so it never shows 0 while running. */
+    fun remaining(ms: Long): String {
+        val totalMinutes = ((ms.coerceAtLeast(0) + MILLIS_PER_MINUTE - 1) / MILLIS_PER_MINUTE).toInt()
+        val days = totalMinutes / (24 * 60)
+        val hours = (totalMinutes % (24 * 60)) / 60
+        return when {
+            days == 0 -> durationMinutes(totalMinutes)
+            hours == 0 -> resources.getString(R.string.duration_days, days)
+            else -> resources.getString(R.string.duration_days_hours, days, hours)
+        }
+    }
+
+    /** "07:00" if [epochMs] is today, else "Tue 07:00". */
+    fun timeSoon(epochMs: Long, nowMs: Long, zone: ZoneId = ZoneId.systemDefault()): String {
+        val at = Instant.ofEpochMilli(epochMs).atZone(zone)
+        val time = minuteOfDay(at.hour * 60 + at.minute)
+        val sameDay = at.toLocalDate() == Instant.ofEpochMilli(nowMs).atZone(zone).toLocalDate()
+        return if (sameDay) time else resources.getString(R.string.status_time_other_day, shortDay(at.dayOfWeek), time)
+    }
+
+    /** "Instagram", "Instagram and YouTube", "Instagram, YouTube and 2 more apps". */
+    fun appsPhrase(labels: List<String>): String = when (labels.size) {
+        0 -> resources.getString(R.string.apps_none)
+        1 -> resources.getString(R.string.apps_one, labels[0])
+        2 -> resources.getString(R.string.apps_two, labels[0], labels[1])
+        else -> resources.getQuantityString(R.plurals.apps_more, labels.size - 2, labels[0], labels[1], labels.size - 2)
+    }
+
+    /** "every day", "on weekdays", "at weekends", "on Mon, Wed". */
+    fun daysPhrase(days: Set<DayOfWeek>): String = when (days) {
+        DayOfWeek.entries.toSet() -> resources.getString(R.string.days_phrase_every_day)
+        WORKDAYS -> resources.getString(R.string.days_phrase_weekdays)
+        WEEKEND -> resources.getString(R.string.days_phrase_weekends)
+        else -> resources.getString(R.string.days_phrase_list, orderedWeek().filter { it in days }.joinToString(", ") { shortDay(it) })
+    }
+
+    /**
+     * The rule in plain words, as sentences: what is blocked, when, and on which days.
+     * [labels] are the app names, in display order.
+     */
+    fun explain(rule: Rule, labels: List<String>): List<String> {
+        val apps = appsPhrase(labels)
+        val count = labels.size.coerceAtLeast(2) // "The apps you choose" takes the plural verb
+        val quantity = if (labels.size == 1) 1 else count
+        val days = daysPhrase(rule.weekdays)
+        return when (rule.type) {
+            RuleType.DAILY_LIMIT -> listOf(
+                resources.getQuantityString(R.plurals.explain_limit, quantity, apps, durationMinutes(rule.dailyLimitMinutes ?: 0), days),
+                resources.getString(R.string.explain_warning),
+            )
+            RuleType.SCHEDULE, RuleType.ALLOWED_WINDOW -> {
+                val start = rule.startMinuteOfDay ?: 0
+                val end = rule.endMinuteOfDay ?: 0
+                val endText = if (end <= start) resources.getString(R.string.time_next_day, minuteOfDay(end)) else minuteOfDay(end)
+                val plural = if (rule.type == RuleType.SCHEDULE) R.plurals.explain_schedule else R.plurals.explain_window
+                val first = resources.getQuantityString(plural, quantity, apps, minuteOfDay(start), endText, days)
+                val allDays = rule.weekdays == DayOfWeek.entries.toSet()
+                if (rule.type == RuleType.ALLOWED_WINDOW && !allDays) {
+                    listOf(first, resources.getString(R.string.explain_other_days_free))
+                } else {
+                    listOf(first)
+                }
+            }
+        }
+    }
+
+    /** "22:00 to 07:00" style list of a day's blocked stretches, for screen readers. */
+    fun ranges(ranges: List<IntRange>): String = ranges.joinToString(", ") {
+        resources.getString(R.string.timeline_range, minuteOfDay(it.first), minuteOfDay((it.last + 1) % (24 * 60)))
+    }
+
     private fun time(minute: Int?): String = minute?.let(::minuteOfDay) ?: "–"
 
     companion object {

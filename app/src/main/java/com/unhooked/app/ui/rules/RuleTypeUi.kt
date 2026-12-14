@@ -18,21 +18,22 @@ data class RuleTypeUi(
     val shape: RoundedPolygon,
     @param:StringRes val title: Int,
     @param:StringRes val body: Int,
+    @param:StringRes val example: Int,
 )
 
 val RuleType.ui: RuleTypeUi
     get() = when (this) {
         RuleType.DAILY_LIMIT -> RuleTypeUi(
             Icons.Outlined.HourglassBottom, MaterialShapes.Cookie6Sided,
-            R.string.rule_type_daily_limit, R.string.rule_type_daily_limit_body,
+            R.string.rule_type_daily_limit, R.string.rule_type_daily_limit_body, R.string.rule_type_daily_limit_example,
         )
         RuleType.SCHEDULE -> RuleTypeUi(
             Icons.Outlined.Bedtime, MaterialShapes.Clover4Leaf,
-            R.string.rule_type_schedule, R.string.rule_type_schedule_body,
+            R.string.rule_type_schedule, R.string.rule_type_schedule_body, R.string.rule_type_schedule_example,
         )
         RuleType.ALLOWED_WINDOW -> RuleTypeUi(
             Icons.Outlined.EventAvailable, MaterialShapes.Sunny,
-            R.string.rule_type_window, R.string.rule_type_window_body,
+            R.string.rule_type_window, R.string.rule_type_window_body, R.string.rule_type_window_example,
         )
     }
 

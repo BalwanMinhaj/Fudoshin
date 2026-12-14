@@ -12,16 +12,23 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.outlined.Block
+import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.PauseCircle
 import androidx.compose.material.icons.outlined.Timer
+import androidx.compose.material.icons.outlined.TimerOff
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LargeTopAppBar
+import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -35,28 +42,38 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.unhooked.app.R
+import com.unhooked.app.domain.rules.RuleStatus
 import com.unhooked.app.ui.components.AppIcon
 import com.unhooked.app.ui.components.ContentMaxWidth
 import com.unhooked.app.ui.components.HeroIcon
 import com.unhooked.app.ui.format.Formats
 import com.unhooked.app.ui.format.formats
 
-/** The Rules tab (spec §5.2): a card per rule, and a button to add one. */
+/** The Rules tab (spec §5.2): a card per rule showing what it does now, and a button to add one. */
 @Composable
 fun RulesScreen(
     onOpenRule: (ruleId: Long) -> Unit,
@@ -68,6 +85,11 @@ fun RulesScreen(
     LaunchedEffect(viewModel) {
         viewModel.problems.collect { snackbar.showSnackbar(resources.getString(it.message)) }
     }
+    LifecycleResumeEffect(Unit) {
+        viewModel.refresh()
+        onPauseOrDispose { }
+    }
+    var helpExpanded by rememberSaveable { mutableStateOf(false) }
 
     val listState = rememberLazyListState()
     val fabExpanded by remember { derivedStateOf { listState.firstVisibleItemIndex == 0 } }
@@ -105,6 +127,9 @@ fun RulesScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
+            item(key = "help") {
+                RulesHelpCard(helpExpanded, { helpExpanded = it }, Modifier.widthIn(max = ContentMaxWidth))
+            }
             items(list, key = { it.rule.id }) { card ->
                 RuleCard(
                     card = card,
@@ -136,48 +161,112 @@ private fun RuleCard(
         shape = MaterialTheme.shapes.extraLarge,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
     ) {
-        Row(
-            modifier = Modifier.padding(16.dp),
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-            verticalAlignment = Alignment.Top,
-        ) {
-            HeroIcon(
-                icon = typeUi.icon,
-                shape = typeUi.shape,
-                size = 48.dp,
-                containerColor = if (rule.enabled) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
-                contentColor = if (rule.enabled) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(
-                    text = rule.name,
-                    style = MaterialTheme.typography.titleMedium,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.semantics { heading() },
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.Top) {
+                HeroIcon(
+                    icon = typeUi.icon,
+                    shape = typeUi.shape,
+                    size = 48.dp,
+                    containerColor = if (rule.enabled) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
+                    contentColor = if (rule.enabled) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Text(
-                    text = format.ruleSummary(rule),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                AppIconsRow(card.apps)
-                when {
-                    card.lockEndsAt != null -> LockBadge(stringResource(R.string.rules_locked_until, format.dateTime(card.lockEndsAt)))
-                    !rule.enabled -> Text(
-                        text = stringResource(R.string.rules_paused),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.tertiary,
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        text = stringResource(typeUi.title),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                    Text(
+                        text = rule.name,
+                        style = MaterialTheme.typography.titleMedium,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.semantics { heading() },
+                    )
+                    Text(
+                        text = format.ruleSummary(rule),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
+                Switch(
+                    checked = rule.enabled,
+                    onCheckedChange = onEnabledChange,
+                    // A locked rule can't be paused (spec §3.1).
+                    enabled = card.lockEndsAt == null,
+                    modifier = Modifier.semantics { contentDescription = rule.name },
+                )
             }
-            Switch(
-                checked = rule.enabled,
-                onCheckedChange = onEnabledChange,
-                // A locked rule can't be paused (spec §3.1).
-                enabled = card.lockEndsAt == null,
-                modifier = Modifier.semantics { contentDescription = rule.name },
+            StatusLine(card, format)
+            card.todayBlocked?.takeIf { rule.enabled }?.let { DayTimeline(it, format, nowMinute = card.nowMinuteOfDay) }
+            AppIconsRow(card.apps)
+            if (card.lockEndsAt != null && card.lockLeftMs != null) {
+                LockBadge(stringResource(R.string.rules_lock_left, format.remaining(card.lockLeftMs), format.dateTime(card.lockEndsAt)))
+            }
+        }
+    }
+}
+
+/** What the rule is doing right now, in one line (plus a bar for daily limits). */
+@Composable
+private fun StatusLine(card: RuleCardState, format: Formats) {
+    val scheme = MaterialTheme.colorScheme
+    val now = card.nowTrusted
+    when (val status = card.status) {
+        RuleStatus.Paused -> StatusChip(Icons.Outlined.PauseCircle, stringResource(R.string.status_paused), scheme.surfaceVariant, scheme.onSurfaceVariant)
+        RuleStatus.NotToday -> StatusChip(Icons.Outlined.TimerOff, stringResource(R.string.status_not_today), scheme.surfaceVariant, scheme.onSurfaceVariant)
+        is RuleStatus.LimitReached -> StatusChip(
+            Icons.Outlined.Block,
+            stringResource(R.string.status_limit_reached, format.timeSoon(status.untilTrusted, now)),
+            scheme.errorContainer,
+            scheme.onErrorContainer,
+        )
+        is RuleStatus.BlockingNow -> StatusChip(
+            Icons.Outlined.Block,
+            status.untilTrusted?.let { stringResource(R.string.status_blocking_until, format.timeSoon(it, now)) }
+                ?: stringResource(R.string.status_blocking_always),
+            scheme.errorContainer,
+            scheme.onErrorContainer,
+        )
+        is RuleStatus.AllowedNow -> StatusChip(
+            Icons.Outlined.CheckCircle,
+            status.nextBlockTrusted?.let { stringResource(R.string.status_allowed_until, format.timeSoon(it, now)) }
+                ?: stringResource(R.string.status_allowed_always),
+            scheme.secondaryContainer,
+            scheme.onSecondaryContainer,
+        )
+        is RuleStatus.LimitLeft -> Column(
+            modifier = Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Icon(Icons.Outlined.Timer, contentDescription = null, modifier = Modifier.size(18.dp), tint = scheme.primary)
+                Text(
+                    text = stringResource(R.string.status_limit_left, format.duration(status.leftMs)),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = scheme.primary,
+                )
+            }
+            LinearWavyProgressIndicator(progress = { status.fraction }, modifier = Modifier.fillMaxWidth())
+            Text(
+                text = stringResource(R.string.status_limit_left_detail, format.duration(status.usedMs), format.duration(status.limitMs)),
+                style = MaterialTheme.typography.bodySmall,
+                color = scheme.onSurfaceVariant,
             )
+        }
+    }
+}
+
+@Composable
+private fun StatusChip(icon: ImageVector, text: String, container: Color, content: Color) {
+    Surface(shape = MaterialTheme.shapes.medium, color = container, modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp), tint = content)
+            Text(text, style = MaterialTheme.typography.titleSmall, color = content)
         }
     }
 }
@@ -188,27 +277,30 @@ private fun AppIconsRow(apps: List<RuleApp>) {
     Row(
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
-        // The rule name and summary already describe it; reading every app is noise.
         modifier = Modifier.semantics(mergeDescendants = true) {
             contentDescription = apps.joinToString(", ") { it.label }
         },
     ) {
         shown.forEach { AppIcon(it.packageName, it.label, size = 24.dp) }
-        if (apps.size > shown.size) {
-            Text(
-                text = stringResource(R.string.rules_more_apps, apps.size - shown.size),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+        Text(
+            text = if (apps.size > shown.size) {
+                stringResource(R.string.rules_more_apps, apps.size - shown.size)
+            } else {
+                apps.joinToString(", ") { it.label }
+            },
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
 @Composable
 private fun LockBadge(text: String) {
-    Surface(shape = CircleShape, color = MaterialTheme.colorScheme.tertiaryContainer) {
+    Surface(shape = CircleShape, color = MaterialTheme.colorScheme.tertiaryContainer, modifier = Modifier.testTag(LOCK_BADGE_TAG)) {
         Row(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -228,11 +320,12 @@ private fun EmptyRules(modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
             .fillMaxSize()
-            .padding(32.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 24.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        HeroIcon(icon = Icons.Outlined.Timer, shape = MaterialShapes.Cookie6Sided, size = 120.dp)
+        HeroIcon(icon = Icons.Outlined.Timer, shape = MaterialShapes.Cookie6Sided, size = 104.dp)
         Text(
             text = stringResource(R.string.rules_empty_title),
             style = MaterialTheme.typography.headlineSmall,
@@ -245,7 +338,11 @@ private fun EmptyRules(modifier: Modifier = Modifier) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
+        RulesHelpCard(expanded = true, onExpandedChange = {}, modifier = Modifier.widthIn(max = ContentMaxWidth))
     }
 }
 
 private const val MAX_ICONS = 5
+
+/** The lock badge on a rule card, for UI tests. */
+const val LOCK_BADGE_TAG = "rule_lock"
