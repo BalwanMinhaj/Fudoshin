@@ -12,6 +12,7 @@ import com.fudoshin.app.domain.exits.EmergencyExits
 import com.fudoshin.app.domain.model.FilterStatus
 import com.fudoshin.app.domain.time.TrustedClock
 import com.fudoshin.app.domain.time.atZone
+import com.fudoshin.app.domain.time.everyMinute
 import com.fudoshin.app.domain.usage.TodaySummary
 import com.fudoshin.app.service.DnsFilterMonitor
 import com.fudoshin.app.service.permissions.PermissionChecker
@@ -19,13 +20,11 @@ import com.fudoshin.app.service.permissions.PermissionKind
 import com.fudoshin.app.service.permissions.missingRequired
 import com.fudoshin.app.service.usage.UsageStatsReader
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import java.time.ZoneId
@@ -69,7 +68,7 @@ class HomeViewModel @Inject constructor(
     val coldTurkey: StateFlow<ColdTurkeyCard?> = combine(coldTurkeyManager.coldTurkey, everyMinute()) { stored, _ -> stored }
         .map { stored ->
             val stamp = clock.stamp()
-            val current = stored?.let { it.copy(countdown = it.countdown.advance(stamp)) }?.takeIf { it.isActive }
+            val current = stored?.advanced(stamp)?.takeIf { it.isActive }
             current?.let {
                 ColdTurkeyCard(
                     mode = it.mode,
@@ -119,12 +118,5 @@ class HomeViewModel @Inject constructor(
     fun refresh() {
         permissions.refresh()
         refreshes.value++
-    }
-
-    private fun everyMinute() = flow {
-        while (true) {
-            emit(Unit)
-            delay(60_000)
-        }
     }
 }

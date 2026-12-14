@@ -55,7 +55,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fudoshin.app.R
 import com.fudoshin.app.service.DeviceChecks
@@ -84,10 +85,9 @@ fun AdultFilterSetupScreen(
     val scope = rememberCoroutineScope()
     val copiedMessage = stringResource(R.string.filter_copied)
 
-    LifecycleResumeEffect(Unit) {
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         viewModel.refresh()
         adbOn = DeviceChecks.usbDebuggingOn(context)
-        onPauseOrDispose { }
     }
 
     Scaffold(

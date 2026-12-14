@@ -14,15 +14,14 @@ import com.fudoshin.app.domain.rules.RuleStatus
 import com.fudoshin.app.domain.rules.WeeklyMask
 import com.fudoshin.app.domain.time.TrustedClock
 import com.fudoshin.app.domain.time.atZone
+import com.fudoshin.app.domain.time.everyMinute
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
@@ -102,14 +101,6 @@ class RulesViewModel @Inject constructor(
                 nowMinuteOfDay = local.hour * 60 + local.minute,
                 nowTrusted = now.trusted,
             )
-        }
-    }
-
-    /** Statuses, lock times and usage move on as time passes. */
-    private fun everyMinute() = flow {
-        while (true) {
-            emit(Unit)
-            delay(60_000)
         }
     }
 }

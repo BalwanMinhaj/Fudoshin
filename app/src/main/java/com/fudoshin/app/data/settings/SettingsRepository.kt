@@ -64,14 +64,7 @@ class SettingsRepository @Inject constructor(
     /** Starts, advances (pass the advanced countdown) or cancels (pass null) the 24h turn-off delay. */
     suspend fun setFilterTurnOff(countdown: Countdown?) {
         dataStore.edit { prefs ->
-            if (countdown == null) {
-                prefs.remove(Keys.TURN_OFF_REMAINING)
-                prefs.remove(Keys.TURN_OFF_TRUSTED)
-                prefs.remove(Keys.TURN_OFF_ELAPSED)
-                prefs.remove(Keys.TURN_OFF_BOOT)
-            } else {
-                prefs.writeFilterTurnOff(countdown)
-            }
+            if (countdown == null) prefs.clearFilterTurnOff() else prefs.writeFilterTurnOff(countdown)
         }
     }
 
@@ -94,10 +87,7 @@ class SettingsRepository @Inject constructor(
     suspend fun releaseFilter() {
         dataStore.edit { prefs ->
             prefs[Keys.ADULT_FILTER_ENABLED] = false
-            prefs.remove(Keys.TURN_OFF_REMAINING)
-            prefs.remove(Keys.TURN_OFF_TRUSTED)
-            prefs.remove(Keys.TURN_OFF_ELAPSED)
-            prefs.remove(Keys.TURN_OFF_BOOT)
+            prefs.clearFilterTurnOff()
         }
     }
 
@@ -129,6 +119,13 @@ class SettingsRepository @Inject constructor(
         this[Keys.TURN_OFF_TRUSTED] = countdown.lastTick.trusted
         this[Keys.TURN_OFF_ELAPSED] = countdown.lastTick.elapsed
         this[Keys.TURN_OFF_BOOT] = countdown.lastTick.bootCount
+    }
+
+    private fun MutablePreferences.clearFilterTurnOff() {
+        remove(Keys.TURN_OFF_REMAINING)
+        remove(Keys.TURN_OFF_TRUSTED)
+        remove(Keys.TURN_OFF_ELAPSED)
+        remove(Keys.TURN_OFF_BOOT)
     }
 
     private object Keys {

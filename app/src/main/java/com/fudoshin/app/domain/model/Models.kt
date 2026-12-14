@@ -1,6 +1,7 @@
 package com.fudoshin.app.domain.model
 
 import com.fudoshin.app.domain.time.Countdown
+import com.fudoshin.app.domain.time.TickStamp
 import java.time.DayOfWeek
 
 enum class RuleType { DAILY_LIMIT, SCHEDULE, ALLOWED_WINDOW }
@@ -39,6 +40,9 @@ data class ColdTurkey(
     val startedAt: Long,
 ) {
     val isActive: Boolean get() = countdown.isRunning
+
+    /** With its countdown moved on to [now]. */
+    fun advanced(now: TickStamp): ColdTurkey = copy(countdown = countdown.advance(now))
 }
 
 data class EmergencyExitLog(

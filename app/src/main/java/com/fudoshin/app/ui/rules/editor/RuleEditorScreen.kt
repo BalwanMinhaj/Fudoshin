@@ -9,43 +9,31 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
-
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -63,13 +51,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
@@ -79,10 +64,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fudoshin.app.R
 import com.fudoshin.app.domain.model.RuleType
 import com.fudoshin.app.domain.rules.RuleEdits
-import com.fudoshin.app.ui.components.AppPicker
-import com.fudoshin.app.ui.components.ContentMaxWidth
+import com.fudoshin.app.domain.rules.WeeklyMask
+import com.fudoshin.app.ui.components.AppPickerStep
 import com.fudoshin.app.ui.components.FilterFirstNote
 import com.fudoshin.app.ui.components.HeroIcon
+import com.fudoshin.app.ui.components.ProblemText
 import com.fudoshin.app.ui.components.StepActions
 import com.fudoshin.app.ui.components.StepColumn
 import com.fudoshin.app.ui.components.StepProgress
@@ -95,7 +81,6 @@ import com.fudoshin.app.ui.rules.ExplainCard
 import com.fudoshin.app.ui.rules.LockRulesText
 import com.fudoshin.app.ui.rules.message
 import com.fudoshin.app.ui.rules.ui
-import com.fudoshin.app.domain.rules.WeeklyMask
 import java.time.DayOfWeek
 import kotlin.math.roundToInt
 
@@ -262,35 +247,15 @@ private fun TypeCard(type: RuleType, selected: Boolean, enabled: Boolean, onClic
 
 @Composable
 private fun AppsStep(state: EditorState, onToggle: (String, Boolean) -> Unit) {
-    Column(Modifier.fillMaxSize()) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 24.dp, vertical = 12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Row(
-                modifier = Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Box(Modifier.weight(1f)) { StepTitle(stringResource(R.string.editor_apps_title)) }
-                Text(
-                    text = pluralStringResource(R.plurals.editor_apps_selected, state.draft.packages.size, state.draft.packages.size),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                )
-            }
-        }
-        AppPicker(
-            apps = state.apps,
-            lastUsed = state.lastUsed,
-            selected = state.draft.packages,
-            locked = if (state.isLocked) state.stored?.targetPackages.orEmpty() else emptySet(),
-            onToggle = onToggle,
-            contentPadding = PaddingValues(bottom = 16.dp),
-        )
-    }
+    AppPickerStep(
+        title = stringResource(R.string.editor_apps_title),
+        note = null,
+        apps = state.apps,
+        lastUsed = state.lastUsed,
+        selected = state.draft.packages,
+        locked = if (state.isLocked) state.stored?.targetPackages.orEmpty() else emptySet(),
+        onToggle = onToggle,
+    )
 }
 
 // --- Step 3: configure ---
@@ -333,7 +298,7 @@ private fun ConfigureStep(state: EditorState, format: Formats, viewModel: RuleEd
             format = format,
             onToggle = viewModel::toggleDay,
         )
-        ProblemText(state)
+        ProblemText(state.stepProblem?.message)
         if (state.stepProblem == null) {
             val rule = draft.toRule(name = "", enabled = true)
             ExplainCard(
@@ -503,7 +468,7 @@ private fun FinishStep(state: EditorState, format: Formats, viewModel: RuleEdito
             modifier = Modifier.fillMaxWidth(),
         )
         LockCard(state, format, viewModel, onOpenAdultFilter)
-        ProblemText(state)
+        ProblemText(state.stepProblem?.message)
     }
 }
 
@@ -588,15 +553,3 @@ private fun LockedNote(text: String) {
         }
     }
 }
-
-@Composable
-private fun ProblemText(state: EditorState) {
-    val problem = state.stepProblem ?: return
-    Text(
-        text = stringResource(problem.message),
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.error,
-        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-    )
-}
-

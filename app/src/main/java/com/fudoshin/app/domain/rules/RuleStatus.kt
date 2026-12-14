@@ -8,6 +8,7 @@ import com.fudoshin.app.domain.time.atZone
 import com.fudoshin.app.domain.time.minuteOfWeek
 import com.fudoshin.app.domain.time.nextMidnightMillis
 import com.fudoshin.app.domain.time.startOfMinute
+import com.fudoshin.app.domain.usage.LimitUse
 import java.time.ZoneId
 
 /** What a rule is doing right now, for its card (more informative Rules, 2026-12-14). */
@@ -17,10 +18,7 @@ sealed interface RuleStatus {
     /** A daily limit that doesn't apply today. */
     data object NotToday : RuleStatus
 
-    data class LimitLeft(val usedMs: Long, val limitMs: Long) : RuleStatus {
-        val leftMs: Long get() = (limitMs - usedMs).coerceAtLeast(0)
-        val fraction: Float get() = if (limitMs <= 0) 1f else (usedMs.toFloat() / limitMs).coerceIn(0f, 1f)
-    }
+    data class LimitLeft(override val usedMs: Long, override val limitMs: Long) : RuleStatus, LimitUse
 
     data class LimitReached(val untilTrusted: Long) : RuleStatus
 

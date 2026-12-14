@@ -23,6 +23,12 @@ data class InstalledApp(
     val isSystem: Boolean,
 )
 
+/** The names of [packages] (the package name for apps not installed), sorted for display. */
+fun List<InstalledApp>?.labelsOf(packages: Collection<String>): List<String> {
+    val byPackage = orEmpty().associate { it.packageName to it.label }
+    return packages.map { byPackage[it] ?: it }.sortedBy { it.lowercase() }
+}
+
 /**
  * The apps with a launcher icon, minus Fudoshin and the apps that are never blocked.
  *

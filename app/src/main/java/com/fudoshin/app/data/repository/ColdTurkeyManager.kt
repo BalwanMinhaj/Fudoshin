@@ -34,7 +34,7 @@ class ColdTurkeyManager @Inject constructor(
      */
     suspend fun advance(): Boolean = mutex.withLock {
         val current = repository.get() ?: return@withLock false
-        val advanced = current.copy(countdown = current.countdown.advance(clock.stamp()))
+        val advanced = current.advanced(clock.stamp())
         repository.save(advanced)
         if (advanced.isActive) return@withLock false
         repository.clearFinished()
@@ -47,7 +47,7 @@ class ColdTurkeyManager @Inject constructor(
             return@withLock ColdTurkeyOutcome.Rejected(ColdTurkeyProblem.FILTER_OFF)
         }
         val stamp = clock.stamp()
-        val current = repository.get()?.let { it.copy(countdown = it.countdown.advance(stamp)) }
+        val current = repository.get()?.advanced(stamp)
         val outcome = ColdTurkeyEdits.start(current, mode, packages, durationMs, stamp)
         if (outcome is ColdTurkeyOutcome.Ok) repository.save(outcome.coldTurkey)
         outcome
@@ -56,7 +56,7 @@ class ColdTurkeyManager @Inject constructor(
     /** Adds time and apps to the running one. */
     suspend fun extend(packages: Set<String>, addMs: Long): ColdTurkeyOutcome = mutex.withLock {
         val stamp = clock.stamp()
-        val current = repository.get()?.let { it.copy(countdown = it.countdown.advance(stamp)) }
+        val current = repository.get()?.advanced(stamp)
         val outcome = ColdTurkeyEdits.extend(current, packages, addMs)
         if (outcome is ColdTurkeyOutcome.Ok) repository.save(outcome.coldTurkey)
         outcome
@@ -65,7 +65,7 @@ class ColdTurkeyManager @Inject constructor(
     /** The running cold turkey, counted down to now, or null. */
     suspend fun current(): ColdTurkey? = mutex.withLock {
         repository.get()
-            ?.let { it.copy(countdown = it.countdown.advance(clock.stamp())) }
+            ?.advanced(clock.stamp())
             ?.takeIf { it.isActive }
     }
 }

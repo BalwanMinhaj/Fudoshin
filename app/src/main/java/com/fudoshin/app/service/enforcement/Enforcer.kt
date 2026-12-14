@@ -147,7 +147,7 @@ class Enforcer @Inject constructor(
     /** Which protection is on now (docs/DECISIONS.md D1). */
     fun protection(): ProtectionState {
         val stamp = clock.stamp()
-        return protectionAt(stamp, rules.map { it.advanced(stamp) }, advancedColdTurkey(stamp))
+        return protectionAt(stamp, rules.map { it.advanced(stamp) }, coldTurkey?.advanced(stamp))
     }
 
     /** Never-blocked and browser packages, once resolved. */
@@ -159,7 +159,7 @@ class Enforcer @Inject constructor(
         val system = system ?: return null
         val stamp = clock.stamp()
         val rulesNow = rules.map { it.advanced(stamp) }
-        val coldTurkeyNow = advancedColdTurkey(stamp)
+        val coldTurkeyNow = coldTurkey?.advanced(stamp)
         return PolicyInput(
             rules = rulesNow,
             usageTodayMs = usageToday(),
@@ -170,9 +170,6 @@ class Enforcer @Inject constructor(
             system = system,
         )
     }
-
-    private fun advancedColdTurkey(stamp: TickStamp): ColdTurkey? =
-        coldTurkey?.let { it.copy(countdown = it.countdown.advance(stamp)) }
 
     private fun protectionAt(stamp: TickStamp, rulesNow: List<Rule>, coldTurkeyNow: ColdTurkey?): ProtectionState =
         ProtectionState.compute(

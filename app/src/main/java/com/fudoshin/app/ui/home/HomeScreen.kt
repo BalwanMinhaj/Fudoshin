@@ -48,7 +48,8 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fudoshin.app.R
 import com.fudoshin.app.domain.usage.LimitProgress
@@ -66,9 +67,8 @@ fun HomeScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val coldTurkey by viewModel.coldTurkey.collectAsStateWithLifecycle()
     val today by viewModel.today.collectAsStateWithLifecycle()
-    LifecycleResumeEffect(Unit) {
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         viewModel.refresh()
-        onPauseOrDispose { }
     }
 
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()

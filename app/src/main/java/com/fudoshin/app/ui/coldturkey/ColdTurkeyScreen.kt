@@ -9,13 +9,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Apps
 import androidx.compose.material.icons.outlined.Block
@@ -62,11 +60,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fudoshin.app.R
 import com.fudoshin.app.domain.coldturkey.ColdTurkeyProblem
 import com.fudoshin.app.domain.model.ColdTurkeyMode
-import com.fudoshin.app.ui.components.AppPicker
-import com.fudoshin.app.ui.components.ContentMaxWidth
+import com.fudoshin.app.ui.components.AppPickerStep
 import com.fudoshin.app.ui.components.FilterFirstNote
 import com.fudoshin.app.ui.components.HeroIcon
 import com.fudoshin.app.ui.components.HoldToConfirmButton
+import com.fudoshin.app.ui.components.ProblemText
 import com.fudoshin.app.ui.components.StepActions
 import com.fudoshin.app.ui.components.StepColumn
 import com.fudoshin.app.ui.components.StepProgress
@@ -209,43 +207,20 @@ private fun ModeCard(icon: ImageVector, text: String) {
 @Composable
 private fun AppsStep(state: ColdTurkeyState, onToggle: (String, Boolean) -> Unit) {
     val allowlist = state.mode == ColdTurkeyMode.ALLOWLIST
-    Column(Modifier.fillMaxSize()) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 24.dp, vertical = 12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Column(Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.weight(1f)) {
-                        StepTitle(stringResource(if (allowlist) R.string.ct_apps_title_allowlist else R.string.ct_apps_title_selected))
-                    }
-                    Text(
-                        text = pluralStringResource(R.plurals.editor_apps_selected, state.packages.size, state.packages.size),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-                    )
-                }
-                val note = when {
-                    state.extending && allowlist -> stringResource(R.string.ct_apps_extend_allowlist)
-                    state.extending -> stringResource(R.string.ct_apps_extend_selected)
-                    allowlist -> stringResource(R.string.ct_always_allowed)
-                    else -> null
-                }
-                note?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-            }
-        }
-        AppPicker(
-            apps = state.pickerApps,
-            lastUsed = state.lastUsed,
-            selected = state.packages,
-            locked = state.lockedApps,
-            onToggle = onToggle,
-            contentPadding = PaddingValues(bottom = 16.dp),
-        )
-    }
+    AppPickerStep(
+        title = stringResource(if (allowlist) R.string.ct_apps_title_allowlist else R.string.ct_apps_title_selected),
+        note = when {
+            state.extending && allowlist -> stringResource(R.string.ct_apps_extend_allowlist)
+            state.extending -> stringResource(R.string.ct_apps_extend_selected)
+            allowlist -> stringResource(R.string.ct_always_allowed)
+            else -> null
+        },
+        apps = state.pickerApps,
+        lastUsed = state.lastUsed,
+        selected = state.packages,
+        locked = state.lockedApps,
+        onToggle = onToggle,
+    )
 }
 
 @Composable
@@ -301,7 +276,7 @@ private fun DurationStep(state: ColdTurkeyState, format: Formats, viewModel: Col
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
             )
         }
-        ProblemText(state.stepProblem)
+        ProblemText(state.stepProblem?.message)
     }
 }
 
@@ -350,7 +325,7 @@ private fun ReviewStep(state: ColdTurkeyState, format: Formats, viewModel: ColdT
         if (state.nothingToAdd) {
             Text(stringResource(R.string.ct_nothing_added), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
         }
-        ProblemText(state.stepProblem)
+        ProblemText(state.stepProblem?.message)
     }
 }
 
@@ -383,16 +358,6 @@ private fun durationLabel(minutes: Int): String =
         pluralStringResource(R.plurals.ct_hours, minutes / 60, minutes / 60)
     }
 
-@Composable
-private fun ProblemText(problem: ColdTurkeyProblem?) {
-    problem ?: return
-    Text(
-        text = stringResource(problem.message),
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.error,
-        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-    )
-}
 
 val ColdTurkeyProblem.message: Int
     get() = when (this) {

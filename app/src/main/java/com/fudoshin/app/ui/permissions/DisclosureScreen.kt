@@ -38,7 +38,8 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fudoshin.app.R
 import com.fudoshin.app.service.permissions.PermissionIntents
@@ -66,9 +67,8 @@ fun DisclosureScreen(
     var agreed by rememberSaveable { mutableStateOf(false) }
     var notificationsDenied by rememberSaveable { mutableStateOf(false) }
 
-    LifecycleResumeEffect(Unit) {
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
         viewModel.refresh()
-        onPauseOrDispose { }
     }
     // Back to the checklist as soon as the user has turned it on.
     LaunchedEffect(granted, agreed) {

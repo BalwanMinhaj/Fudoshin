@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.fudoshin.app.data.apps.AppCatalog
 import com.fudoshin.app.data.apps.InstalledApp
+import com.fudoshin.app.data.apps.labelsOf
 import com.fudoshin.app.data.repository.ColdTurkeyManager
 import com.fudoshin.app.service.DeviceChecks
 import com.fudoshin.app.domain.coldturkey.ColdTurkeyEdits
@@ -216,10 +217,7 @@ class ColdTurkeyViewModel @Inject constructor(
         return now + remaining + state.durationMs
     }
 
-    fun labelsOf(packages: Set<String>): List<String> {
-        val byPackage = _state.value.apps.orEmpty().associate { it.packageName to it.label }
-        return packages.map { byPackage[it] ?: it }.sortedBy { it.lowercase() }
-    }
+    fun labelsOf(packages: Set<String>): List<String> = _state.value.apps.labelsOf(packages)
 
     private fun adbOn(): Boolean = DeviceChecks.usbDebuggingOn(context)
 }

@@ -8,11 +8,10 @@ import com.fudoshin.app.domain.model.Rule
 import com.fudoshin.app.domain.rules.RuleEdits.advanced
 import com.fudoshin.app.domain.time.Countdown
 import com.fudoshin.app.domain.time.TrustedClock
-import kotlinx.coroutines.delay
+import com.fudoshin.app.domain.time.everyMinute
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
@@ -46,14 +45,7 @@ class AdultFilterManager @Inject constructor(
 
     private fun guardOf(s: AppSettings, ct: ColdTurkey?, r: List<Rule>): FilterGuard {
         val stamp = clock.stamp()
-        val strict = ct?.countdown?.advance(stamp)?.isRunning == true || r.any { it.advanced(stamp).isLocked }
+        val strict = ct?.advanced(stamp)?.isActive == true || r.any { it.advanced(stamp).isLocked }
         return FilterGuard.of(s.adultFilterEnabled, s.filterTurnOff?.advance(stamp), strict)
-    }
-
-    private fun everyMinute() = flow {
-        while (true) {
-            emit(Unit)
-            delay(60_000)
-        }
     }
 }

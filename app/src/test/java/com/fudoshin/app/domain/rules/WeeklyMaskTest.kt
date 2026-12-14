@@ -63,4 +63,35 @@ class WeeklyMaskTest {
     fun `allowed window with no days blocks nothing`() {
         assertTrue(WeeklyMask.allowedWindow(hm(18), hm(19), emptySet()).isEmpty)
     }
+
+    @Test
+    fun `waits wrap around the end of the week`() {
+        val sunday = WeeklyMask.schedule(hm(23), hm(6), setOf(DayOfWeek.SUNDAY))
+        assertEquals(6 * 60 + 30, sunday.minutesUntilClear(minute(DayOfWeek.SUNDAY, 23, 30)))
+
+        val monday = WeeklyMask.schedule(hm(22), hm(7), setOf(DayOfWeek.MONDAY))
+        assertEquals(34 * 60, monday.minutesUntilBlocked(minute(DayOfWeek.SUNDAY, 12)))
+        assertEquals(0, monday.minutesUntilBlocked(minute(DayOfWeek.MONDAY, 23)))
+    }
+
+    @Test
+    fun `waits are null when a mask never changes`() {
+        val never = WeeklyMask.allowedWindow(hm(18), hm(19), emptySet())
+        assertEquals(null, never.minutesUntilBlocked(minute(DayOfWeek.FRIDAY, 9)))
+
+        // Allowed for zero minutes on every day (refused by validation, but the mask must cope).
+        val always = WeeklyMask.allowedWindow(hm(10), hm(10), DayOfWeek.entries.toSet())
+        assertEquals(null, always.minutesUntilClear(minute(DayOfWeek.FRIDAY, 9)))
+    }
+
+    @Test
+    fun `blocked ranges of a day include the spill from the night before`() {
+        val mask = WeeklyMask.schedule(hm(22), hm(7), setOf(DayOfWeek.MONDAY))
+        assertEquals(listOf(hm(22) until MINUTES_PER_DAY), mask.blockedRangesOn(DayOfWeek.MONDAY))
+        assertEquals(listOf(0 until hm(7)), mask.blockedRangesOn(DayOfWeek.TUESDAY))
+        assertEquals(emptyList<IntRange>(), mask.blockedRangesOn(DayOfWeek.WEDNESDAY))
+
+        val sunday = WeeklyMask.schedule(hm(23), hm(6), setOf(DayOfWeek.SUNDAY))
+        assertEquals(listOf(0 until hm(6)), sunday.blockedRangesOn(DayOfWeek.MONDAY))
+    }
 }

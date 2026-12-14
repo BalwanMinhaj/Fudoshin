@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.fudoshin.app.data.apps.AppCatalog
 import com.fudoshin.app.data.apps.InstalledApp
+import com.fudoshin.app.data.apps.labelsOf
 import com.fudoshin.app.data.repository.RuleManager
 import com.fudoshin.app.service.DeviceChecks
 import com.fudoshin.app.data.repository.RuleRepository
@@ -113,10 +114,7 @@ data class EditorState(
     val isLocked: Boolean get() = lockEndsAt != null
 
     /** App names for [packages], sorted, for plain-words descriptions. */
-    fun labelsOf(packages: Set<String>): List<String> {
-        val byPackage = apps.orEmpty().associate { it.packageName to it.label }
-        return packages.map { byPackage[it] ?: it }.sortedBy { it.lowercase() }
-    }
+    fun labelsOf(packages: Set<String>): List<String> = apps.labelsOf(packages)
 
     /** The problem to show on [step], if it belongs to this step or an earlier one. */
     val stepProblem: RuleProblem? get() = problem?.takeIf { it.step <= step }
@@ -278,10 +276,8 @@ class RuleEditorViewModel @Inject constructor(
     }
 
     /** The name a rule gets when the user leaves the field empty. */
-    fun defaultName(packages: Set<String>, apps: List<InstalledApp>? = _state.value.apps): String {
-        val labels = apps.orEmpty().associate { it.packageName to it.label }
-        return Formats.from(context).ruleName(packages.map { labels[it] ?: it }.sortedBy { it.lowercase() })
-    }
+    fun defaultName(packages: Set<String>, apps: List<InstalledApp>? = _state.value.apps): String =
+        Formats.from(context).ruleName(apps.labelsOf(packages))
 
     private fun nameFor(draft: RuleDraft): String = draft.name.trim().ifEmpty { defaultName(draft.packages) }
 

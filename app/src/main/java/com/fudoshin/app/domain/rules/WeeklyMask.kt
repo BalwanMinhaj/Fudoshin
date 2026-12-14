@@ -26,18 +26,20 @@ class WeeklyMask private constructor(private val bits: BitSet) {
 
     /** Minutes from [minuteOfWeek] until the block ends, or null if it never ends (whole week blocked). */
     fun minutesUntilClear(minuteOfWeek: Int): Int? {
-        for (offset in 0 until MINUTES_PER_WEEK) {
-            if (!contains(minuteOfWeek + offset)) return offset
-        }
-        return null
+        val start = Math.floorMod(minuteOfWeek, MINUTES_PER_WEEK)
+        val clear = bits.nextClearBit(start).takeIf { it < MINUTES_PER_WEEK }
+            ?: bits.nextClearBit(0).takeIf { it < start }
+            ?: return null
+        return Math.floorMod(clear - start, MINUTES_PER_WEEK)
     }
 
     /** Minutes from [minuteOfWeek] until a block starts, 0 if blocked now, or null if never blocked. */
     fun minutesUntilBlocked(minuteOfWeek: Int): Int? {
-        for (offset in 0 until MINUTES_PER_WEEK) {
-            if (contains(minuteOfWeek + offset)) return offset
-        }
-        return null
+        val start = Math.floorMod(minuteOfWeek, MINUTES_PER_WEEK)
+        val blocked = bits.nextSetBit(start).takeIf { it >= 0 }
+            ?: bits.nextSetBit(0).takeIf { it >= 0 }
+            ?: return null
+        return Math.floorMod(blocked - start, MINUTES_PER_WEEK)
     }
 
     /**
@@ -45,18 +47,15 @@ class WeeklyMask private constructor(private val bits: BitSet) {
      * (e.g. 0..419 and 1320..1439 for a 22:00–07:00 schedule).
      */
     fun blockedRangesOn(day: DayOfWeek): List<IntRange> {
-        val dayStart = (day.value - 1) * MINUTES_PER_DAY
+        val dayStart = dayIndex(day) * MINUTES_PER_DAY
+        val dayEnd = dayStart + MINUTES_PER_DAY
         val ranges = ArrayList<IntRange>()
-        var start = -1
-        for (m in 0 until MINUTES_PER_DAY) {
-            val blocked = bits[dayStart + m]
-            if (blocked && start < 0) start = m
-            if (!blocked && start >= 0) {
-                ranges += start until m
-                start = -1
-            }
+        var from = bits.nextSetBit(dayStart)
+        while (from in dayStart until dayEnd) {
+            val to = minOf(bits.nextClearBit(from), dayEnd)
+            ranges += (from - dayStart) until (to - dayStart)
+            from = bits.nextSetBit(to)
         }
-        if (start >= 0) ranges += start until MINUTES_PER_DAY
         return ranges
     }
 
@@ -102,8 +101,10 @@ class WeeklyMask private constructor(private val bits: BitSet) {
 
         private fun setWindow(bits: BitSet, day: DayOfWeek, start: Int, end: Int) {
             val from = dayIndex(day) * MINUTES_PER_DAY + start
-            val length = windowLength(start, end)
-            for (i in 0 until length) bits.set(Math.floorMod(from + i, MINUTES_PER_WEEK))
+            val to = from + windowLength(start, end)
+            // Sunday's window can run past the end of the week into Monday.
+            bits.set(from, minOf(to, MINUTES_PER_WEEK))
+            if (to > MINUTES_PER_WEEK) bits.set(0, to - MINUTES_PER_WEEK)
         }
 
         private fun dayIndex(day: DayOfWeek) = day.value - 1
