@@ -1,0 +1,236 @@
+package com.unhooked.app.service.enforcement
+
+import com.unhooked.app.data.repository.ColdTurkeyManager
+import com.unhooked.app.data.repository.CountdownKeeper
+import com.unhooked.app.data.repository.RuleRepository
+import com.unhooked.app.data.repository.UsageRepository
+import com.unhooked.app.data.settings.AppSettings
+import com.unhooked.app.data.settings.SettingsRepository
+import com.unhooked.app.domain.model.ColdTurkey
+import com.unhooked.app.domain.model.Rule
+import com.unhooked.app.domain.model.RuleType
+import com.unhooked.app.domain.policy.Decision
+import com.unhooked.app.domain.policy.PolicyEngine
+import com.unhooked.app.domain.policy.PolicyInput
+import com.unhooked.app.domain.policy.ProtectionState
+import com.unhooked.app.domain.policy.SystemPackages
+import com.unhooked.app.domain.rules.RuleEdits.advanced
+import com.unhooked.app.domain.time.MILLIS_PER_MINUTE
+import com.unhooked.app.domain.time.TickStamp
+import com.unhooked.app.domain.time.TrustedClock
+import com.unhooked.app.domain.time.atZone
+import com.unhooked.app.domain.usage.TodaySummary
+import com.unhooked.app.domain.usage.UsageCounter
+import com.unhooked.app.service.DnsFilterMonitor
+import com.unhooked.app.service.SystemPackagesResolver
+import com.unhooked.app.service.notify.Notifier
+import com.unhooked.app.service.usage.UsageStatsReader
+import com.unhooked.app.ui.format.Formats
+import android.content.Context
+import android.os.SystemClock
+import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.time.LocalDate
+import java.time.ZoneId
+import javax.inject.Inject
+import javax.inject.Singleton
+
+/**
+ * The live side of the policy engine (spec §7.1). Keeps rules, the cold turkey and settings in
+ * memory, counts foreground time, sends the "5 minutes left" warning, keeps the countdowns
+ * saved, and answers "should this app be blocked right now?".
+ *
+ * Everything here runs on the main thread, called by the accessibility service, so the state
+ * needs no locking. Database and system calls switch threads inside suspend functions.
+ */
+@Singleton
+class Enforcer @Inject constructor(
+    @param:ApplicationContext private val context: Context,
+    private val rulesRepository: RuleRepository,
+    private val coldTurkeyManager: ColdTurkeyManager,
+    private val settingsRepository: SettingsRepository,
+    private val usage: UsageRepository,
+    private val usageStats: UsageStatsReader,
+    private val clock: TrustedClock,
+    private val filter: DnsFilterMonitor,
+    private val systemResolver: SystemPackagesResolver,
+    private val countdowns: CountdownKeeper,
+    private val notifier: Notifier,
+) {
+    private var rules: List<Rule> = emptyList()
+    private var coldTurkey: ColdTurkey? = null
+    private var settings = AppSettings()
+    private var system: SystemPackages? = null
+
+    private val counter = UsageCounter()
+    /** Android's usage records for today, refreshed every minute while the screen is on. */
+    private var recorded: Map<String, Long> = emptyMap()
+    private var warned: Set<Long> = emptySet()
+    private var loaded = false
+
+    private var job: Job? = null
+
+    /** Starts watching state. Call from the service's scope; stops with it. */
+    fun start(scope: CoroutineScope) {
+        job?.cancel()
+        job = scope.launch {
+            launch { rulesRepository.rules.collect { rules = it } }
+            launch { coldTurkeyManager.coldTurkey.collect { coldTurkey = it } }
+            launch { settingsRepository.settings.collect { settings = it } }
+            launch {
+                while (isActive) {
+                    refreshSystemPackages()
+                    delay(SYSTEM_REFRESH_MS)
+                }
+            }
+            launch {
+                ensureDay()
+                loaded = true
+                var lastMinuteWork = 0L
+                while (isActive) {
+                    delay(FLUSH_INTERVAL_MS)
+                    savePending()
+                    ensureDay()
+                    checkWarnings()
+                    val elapsed = SystemClock.elapsedRealtime()
+                    if (elapsed - lastMinuteWork >= MINUTE_WORK_MS) {
+                        lastMinuteWork = elapsed
+                        countdowns.advanceAll()
+                        refreshRecorded()
+                    }
+                }
+            }
+        }
+    }
+
+    /** Saves what's pending. Call when the service stops. */
+    suspend fun stop() {
+        savePending()
+        countdowns.advanceAll()
+        job?.cancel()
+        job = null
+    }
+
+    /** Re-reads the never-blocked apps, launcher apps and browsers (apps installed or removed). */
+    suspend fun refreshSystemPackages() {
+        system = withContext(Dispatchers.IO) { systemResolver.resolve() }
+    }
+
+    /**
+     * Moves the usage count on. [foreground] is the app in front from now on, or null when
+     * nothing should be counted (screen off or locked).
+     */
+    fun onForeground(foreground: String?) {
+        if (!loaded) return
+        val tracked = foreground?.takeIf { pkg -> rules.any { pkg in it.targetPackages } }
+        counter.advance(SystemClock.elapsedRealtime(), tracked)
+    }
+
+    /** Whether [packageName] should be blocked right now. */
+    fun decide(packageName: String): Decision {
+        val input = input() ?: return Decision.Allow
+        return PolicyEngine.decide(input, packageName, clock.now(), ZoneId.systemDefault())
+    }
+
+    /** Which protection is on now (docs/DECISIONS.md D1). */
+    fun protection(): ProtectionState {
+        val stamp = clock.stamp()
+        return protectionAt(stamp, rules.map { it.advanced(stamp) }, advancedColdTurkey(stamp))
+    }
+
+    /** Never-blocked and browser packages, once resolved. */
+    fun systemPackages(): SystemPackages? = system
+
+    fun filterStatus() = filter.status.value
+
+    private fun input(): PolicyInput? {
+        val system = system ?: return null
+        val stamp = clock.stamp()
+        val rulesNow = rules.map { it.advanced(stamp) }
+        val coldTurkeyNow = advancedColdTurkey(stamp)
+        return PolicyInput(
+            rules = rulesNow,
+            usageTodayMs = usageToday(),
+            coldTurkey = coldTurkeyNow,
+            exitPauseUntilTrusted = settings.exitPauseUntilTrusted,
+            filterStatus = filter.status.value,
+            protection = protectionAt(stamp, rulesNow, coldTurkeyNow),
+            system = system,
+        )
+    }
+
+    private fun advancedColdTurkey(stamp: TickStamp): ColdTurkey? =
+        coldTurkey?.let { it.copy(countdown = it.countdown.advance(stamp)) }
+
+    private fun protectionAt(stamp: TickStamp, rulesNow: List<Rule>, coldTurkeyNow: ColdTurkey?): ProtectionState =
+        ProtectionState.compute(
+            rules = rulesNow,
+            coldTurkey = coldTurkeyNow,
+            adultFilterEnabled = settings.adultFilterEnabled,
+            filterTurnOff = settings.filterTurnOff?.advance(stamp),
+        )
+
+    /** Today's time per app: Unhooked's own count or Android's, whichever is larger. */
+    private fun usageToday(): Map<String, Long> = TodaySummary.mergeUsage(counter.totals(), recorded)
+
+    /** Starts a new day's count at midnight (trusted local date). */
+    private suspend fun ensureDay() {
+        val today = today()
+        if (counter.date == today) return
+        savePending()
+        counter.startDay(today, usage.getAppUsage(today))
+        recorded = emptyMap()
+        warned = usage.warnedRuleIds(today)
+        refreshRecorded()
+        usage.prune(today.minusDays(KEEP_DAYS))
+    }
+
+    /** Writes counted time to the day it was counted on. */
+    private suspend fun savePending() {
+        val date = counter.date ?: return
+        for ((pkg, ms) in counter.takePending()) usage.addForeground(date, pkg, ms)
+    }
+
+    private suspend fun refreshRecorded() {
+        if (!context.isInteractive()) return
+        recorded = usageStats.todayForeground(ZoneId.systemDefault())
+    }
+
+    /** "5 minutes left" once a day per daily limit (spec §3.2). Limits of 5 minutes or less get none. */
+    private suspend fun checkWarnings() {
+        val date = counter.date ?: return
+        val local = clock.now().atZone(ZoneId.systemDefault())
+        val usageNow = usageToday()
+        for (rule in rules) {
+            if (!rule.enabled || rule.type != RuleType.DAILY_LIMIT || rule.id in warned) continue
+            if (local.dayOfWeek !in rule.weekdays) continue
+            val limitMs = (rule.dailyLimitMinutes ?: continue) * MILLIS_PER_MINUTE
+            if (limitMs <= WARNING_MS) continue
+            val left = limitMs - PolicyEngine.usedTodayMs(rule, usageNow)
+            if (left in 1..WARNING_MS) {
+                warned = warned + rule.id
+                usage.markWarned(date, rule.id)
+                notifier.limitWarning(rule.id, rule.name, Formats.from(context).remaining(left))
+            }
+        }
+    }
+
+    private fun today(): LocalDate = clock.now().atZone(ZoneId.systemDefault()).toLocalDate()
+
+    private companion object {
+        const val FLUSH_INTERVAL_MS = 10_000L
+        const val MINUTE_WORK_MS = 60_000L
+        const val SYSTEM_REFRESH_MS = 5 * 60_000L
+        const val WARNING_MS = 5 * MILLIS_PER_MINUTE
+        const val KEEP_DAYS = 30L
+    }
+}
+
+private fun Context.isInteractive(): Boolean =
+    getSystemService(android.os.PowerManager::class.java)?.isInteractive != false

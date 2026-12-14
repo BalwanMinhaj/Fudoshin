@@ -1,0 +1,161 @@
+package com.unhooked.app.ui.block
+
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.OnBackPressedCallback
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.core.content.IntentCompat
+import com.unhooked.app.MainActivity
+import com.unhooked.app.data.apps.AppIconLoader
+import com.unhooked.app.domain.policy.BlockReason
+import com.unhooked.app.domain.policy.Decision
+import com.unhooked.app.domain.time.TrustedClock
+import com.unhooked.app.ui.components.LocalAppIconLoader
+import com.unhooked.app.ui.theme.UnhookedTheme
+import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
+
+/**
+ * The full-screen block screen shown over a blocked app (spec §5.2). It belongs to Unhooked, so
+ * it is never blocked itself, and back goes home (spec §9).
+ */
+@AndroidEntryPoint
+class BlockActivity : ComponentActivity() {
+
+    @Inject lateinit var iconLoader: AppIconLoader
+    @Inject lateinit var clock: TrustedClock
+
+    private var info by mutableStateOf<BlockInfo?>(null)
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
+        super.onCreate(savedInstanceState)
+        info = BlockInfo.from(intent, ::labelOf)
+        onBackPressedDispatcher.addCallback(
+            this,
+            object : OnBackPressedCallback(true) {
+                override fun handleOnBackPressed() = goHome()
+            },
+        )
+        setContent {
+            UnhookedTheme {
+                CompositionLocalProvider(LocalAppIconLoader provides iconLoader) {
+                    info?.let { current ->
+                        BlockScreen(
+                            info = current,
+                            nowTrusted = clock.now(),
+                            onGoHome = ::goHome,
+                            onOpenApp = ::openUnhooked,
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        info = BlockInfo.from(intent, ::labelOf)
+    }
+
+    private fun goHome() {
+        val home = Intent(Intent.ACTION_MAIN)
+            .addCategory(Intent.CATEGORY_HOME)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        startActivity(home)
+        finish()
+    }
+
+    private fun openUnhooked() {
+        startActivity(
+            Intent(this, MainActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+        )
+        finish()
+    }
+
+    private fun labelOf(packageName: String): String = try {
+        val app = packageManager.getApplicationInfo(packageName, 0)
+        packageManager.getApplicationLabel(app).toString()
+    } catch (_: PackageManager.NameNotFoundException) {
+        packageName
+    }
+
+    companion object {
+        private const val EXTRA_PACKAGE = "package"
+        private const val EXTRA_KIND = "kind"
+        private const val EXTRA_RULE_NAME = "rule_name"
+        private const val EXTRA_UNTIL = "until"
+        private const val EXTRA_REMAINING = "remaining"
+        private const val EXTRA_EXIT_ALLOWED = "exit_allowed"
+
+        fun intent(context: Context, packageName: String, decision: Decision.Block): Intent {
+            val intent = Intent(context, BlockActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)
+                .putExtra(EXTRA_PACKAGE, packageName)
+                .putExtra(EXTRA_EXIT_ALLOWED, decision.exitAllowed)
+            when (val reason = decision.reason) {
+                is BlockReason.ColdTurkeyActive -> intent
+                    .putExtra(EXTRA_KIND, BlockKind.COLD_TURKEY)
+                    .putExtra(EXTRA_REMAINING, reason.remainingMs)
+                is BlockReason.DailyLimitReached -> intent
+                    .putExtra(EXTRA_KIND, BlockKind.DAILY_LIMIT)
+                    .putExtra(EXTRA_RULE_NAME, reason.ruleName)
+                    .putExtra(EXTRA_UNTIL, reason.untilTrusted)
+                is BlockReason.Scheduled -> intent
+                    .putExtra(EXTRA_KIND, BlockKind.SCHEDULE)
+                    .putExtra(EXTRA_RULE_NAME, reason.ruleName)
+                    .putExtra(EXTRA_UNTIL, reason.untilTrusted ?: NONE)
+                is BlockReason.OutsideAllowedWindow -> intent
+                    .putExtra(EXTRA_KIND, BlockKind.ALLOWED_WINDOW)
+                    .putExtra(EXTRA_RULE_NAME, reason.ruleName)
+                    .putExtra(EXTRA_UNTIL, reason.untilTrusted ?: NONE)
+                BlockReason.AdultFilterOff -> intent.putExtra(EXTRA_KIND, BlockKind.ADULT_FILTER_OFF)
+            }
+            return intent
+        }
+
+        internal fun BlockInfo.Companion.from(intent: Intent, label: (String) -> String): BlockInfo? {
+            val pkg = intent.getStringExtra(EXTRA_PACKAGE) ?: return null
+            val kind = IntentCompat.getSerializableExtra(intent, EXTRA_KIND, BlockKind::class.java) ?: return null
+            return BlockInfo(
+                packageName = pkg,
+                appLabel = label(pkg),
+                kind = kind,
+                ruleName = intent.getStringExtra(EXTRA_RULE_NAME).orEmpty(),
+                untilTrusted = intent.getLongExtra(EXTRA_UNTIL, NONE).takeIf { it != NONE },
+                remainingMs = intent.getLongExtra(EXTRA_REMAINING, 0),
+                exitAllowed = intent.getBooleanExtra(EXTRA_EXIT_ALLOWED, false),
+            )
+        }
+
+        private const val NONE = -1L
+    }
+}
+
+enum class BlockKind { COLD_TURKEY, DAILY_LIMIT, SCHEDULE, ALLOWED_WINDOW, ADULT_FILTER_OFF }
+
+/** What the block screen shows. */
+data class BlockInfo(
+    val packageName: String,
+    val appLabel: String,
+    val kind: BlockKind,
+    val ruleName: String,
+    /** Trusted time the block ends, if known. */
+    val untilTrusted: Long?,
+    /** Cold turkey only. */
+    val remainingMs: Long,
+    /** The block comes only from time rules, so an emergency exit can lift it. */
+    val exitAllowed: Boolean,
+) {
+    companion object
+}

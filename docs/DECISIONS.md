@@ -78,3 +78,13 @@ The owner asked for the Rules screens to say more. Added:
 - **"How rules work"**, a foldable card on the Rules tab (open on the empty screen).
 - **In the editor**: an example under each rule type, the rule in plain words while configuring and before saving ("Instagram and YouTube are blocked from 22:00 to 07:00 the next day, every day."), and, when locking, what a lock still allows and what it doesn't.
 - Card usage is the same merged "today" figure Home shows (Unhooked's count and Android's, larger per app).
+
+## Blocking and usage tracking (Phase 5)
+
+- **One place decides.** `Enforcer` keeps rules, the cold turkey and settings in memory and asks `PolicyEngine`. The accessibility service checks on window changes (content changes throttled to 700 ms) and on a 2-second tick, so a limit running out or a schedule starting blocks the app mid-session.
+- **Split screen:** every app window on screen is checked, not only the focused one. Only the focused app's time is counted.
+- **Usage for blocking** is the same figure the screens show: Unhooked's own count (2-second ticks, saved every 10 s, apps that appear in a rule) or Android's usage records (refreshed every minute while the screen is on), whichever is larger. So a rule added in the afternoon knows about the morning's use. Usage is kept for 30 days.
+- **"5 minutes left" warning:** once per rule per day, by notification. Limits of 5 minutes or less get none, since the warning would arrive at once.
+- **Countdowns** (locks, cold turkey, the filter's 24h delay) are saved every minute while the service runs, and after a reboot or app update by `BootReceiver`.
+- **No `ProtectionForegroundService`.** A bound accessibility service already keeps the process alive, so the optional ongoing notification isn't added. It can be added later if a phone brand proves otherwise.
+- **The block screen** runs in its own task, is kept out of recents and closes once left (`noHistory`). Back and "Go home" open the home screen.

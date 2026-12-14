@@ -4,6 +4,7 @@ import com.unhooked.app.domain.model.Rule
 import com.unhooked.app.domain.rules.EditOutcome
 import com.unhooked.app.domain.rules.RuleCheck
 import com.unhooked.app.domain.rules.RuleEdits
+import com.unhooked.app.domain.rules.RuleEdits.advanced
 import com.unhooked.app.domain.rules.RuleProblem
 import com.unhooked.app.domain.time.TrustedClock
 import kotlinx.coroutines.sync.Mutex
@@ -51,6 +52,16 @@ class RuleManager @Inject constructor(
         val check = RuleEdits.delete(stored, clock.stamp())
         if (check == RuleCheck.Ok) repository.delete(ruleId)
         check
+    }
+
+    /**
+     * Saves every lock counted down to now and drops the ones that ended (spec §7.6). Called
+     * regularly while the phone is on, so a reboot or clock change loses as little as possible.
+     */
+    suspend fun advanceLocks() = mutex.withLock {
+        val stamp = clock.stamp()
+        val locked = repository.getAll().filter { it.lock != null }
+        if (locked.isNotEmpty()) repository.updateAll(locked.map { it.advanced(stamp) })
     }
 
     sealed interface SaveResult {

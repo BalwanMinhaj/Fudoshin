@@ -18,6 +18,8 @@
         Only reads connection state; it doesn't allow any network access.
     -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Counts down locks and the cold turkey by the time the phone was off (spec §7.6). -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <!--
         Package visibility (Android 11+): only apps with a launcher icon (the app picker), home
@@ -65,6 +67,27 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!--
+            The block screen. Its own task, kept out of recents, and gone once left, so it never
+            sits behind other apps (spec §5.2, §9).
+        -->
+        <activity
+            android:name=".ui.block.BlockActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:noHistory="true"
+            android:taskAffinity="${applicationId}.block" />
+
+        <receiver
+            android:name=".service.BootReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
 
         <service
             android:name=".service.BlockerAccessibilityService"

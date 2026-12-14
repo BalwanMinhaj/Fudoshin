@@ -75,6 +75,32 @@ class SettingsRepository @Inject constructor(
         }
     }
 
+    /**
+     * Saves the 24h turn-off delay counted down to [now], if one is running. Returns the
+     * advanced countdown, or null if none is running.
+     */
+    suspend fun advanceFilterTurnOff(now: TickStamp): Countdown? {
+        var result: Countdown? = null
+        dataStore.edit { prefs ->
+            val current = prefs.readFilterTurnOff() ?: return@edit
+            val advanced = current.advance(now)
+            prefs.writeFilterTurnOff(advanced)
+            result = advanced
+        }
+        return result
+    }
+
+    /** The 24h delay has ended: the filter is off and no longer guarded (spec §3.6). */
+    suspend fun releaseFilter() {
+        dataStore.edit { prefs ->
+            prefs[Keys.ADULT_FILTER_ENABLED] = false
+            prefs.remove(Keys.TURN_OFF_REMAINING)
+            prefs.remove(Keys.TURN_OFF_TRUSTED)
+            prefs.remove(Keys.TURN_OFF_ELAPSED)
+            prefs.remove(Keys.TURN_OFF_BOOT)
+        }
+    }
+
     suspend fun setExitPauseUntil(trustedMillis: Long?) {
         dataStore.edit { prefs ->
             if (trustedMillis == null) prefs.remove(Keys.EXIT_PAUSE_UNTIL_TRUSTED)

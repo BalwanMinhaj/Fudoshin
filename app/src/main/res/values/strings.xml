@@ -326,4 +326,36 @@
     <string name="settings_how_protection_works">How protection works</string>
     <string name="settings_licenses">Open-source licenses</string>
     <string name="settings_version">Version %1$s</string>
+
+    <!-- Block screen (spec §5.2) -->
+    <string name="block_go_home">Go home</string>
+    <string name="block_fix_filter">Open Unhooked</string>
+    <string name="block_title_limit">Daily limit reached</string>
+    <string name="block_body_limit">You\'ve used today\'s time for %1$s. It opens again at %2$s.</string>
+    <string name="block_title_schedule">Blocked until %1$s</string>
+    <string name="block_title_blocked">Blocked for now</string>
+    <string name="block_body_schedule">Scheduled block: %1$s.</string>
+    <string name="block_title_window">Not allowed right now</string>
+    <string name="block_body_window">%1$s only allows this app at set times. It opens at %2$s.</string>
+    <string name="block_body_window_never">%1$s only allows this app at set times.</string>
+    <string name="block_title_cold_turkey">Cold turkey: %1$s left</string>
+    <string name="block_body_cold_turkey">Ends %1$s. A cold turkey can\'t be stopped early.</string>
+    <string name="block_title_filter">Browsers are blocked</string>
+    <string name="block_body_filter">The adult filter is off. Set Private DNS back to the filter hostname to use browsers again.</string>
+
+    <!-- Notifications -->
+    <string name="channel_limits">Time limit warnings</string>
+    <string name="channel_limits_body">A heads-up 5 minutes before a daily limit runs out.</string>
+    <string name="channel_protection">Protection alerts</string>
+    <string name="channel_protection_body">When the adult filter is off while it should be on.</string>
+    <string name="channel_status">Status updates</string>
+    <string name="channel_status_body">When a cold turkey or the filter\'s 24-hour delay ends.</string>
+    <string name="notify_limit_title">%1$s left today</string>
+    <string name="notify_limit_body">%1$s is almost out of time for today.</string>
+    <string name="notify_filter_off_title">Adult filter is off. Tap to fix.</string>
+    <string name="notify_filter_off_body">Private DNS isn\'t set to the filter. Browsers stay blocked until it is.</string>
+    <string name="notify_filter_released_title">You can now change Private DNS</string>
+    <string name="notify_filter_released_body">The 24-hour delay has ended. Unhooked no longer guards Private DNS.</string>
+    <string name="notify_cold_turkey_done_title">Cold turkey finished</string>
+    <string name="notify_cold_turkey_done_body">Well done. Your apps are open again.</string>
 </resources>
