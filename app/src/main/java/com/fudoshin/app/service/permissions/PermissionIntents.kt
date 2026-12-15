@@ -1,12 +1,14 @@
 package com.fudoshin.app.service.permissions
 
 import android.annotation.SuppressLint
+import android.app.Activity
 import android.app.admin.DevicePolicyManager
 import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.ComponentName
 import android.content.Context
+import android.content.ContextWrapper
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -88,11 +90,22 @@ object PermissionIntents {
 
     private fun packageUri(context: Context): Uri = Uri.fromParts("package", context.packageName, null)
 
-    /** Starts the first intent a screen exists for. Phone makers sometimes remove or rename screens. */
+    /**
+     * Starts the first intent a screen exists for. Phone makers sometimes remove or rename screens.
+     *
+     * From a screen, the intent opens in Fudoshin's own task. Android's device admin prompt closes
+     * itself at once, with no message, when it's started as a new task, so only callers that aren't
+     * screens (such as a ViewModel's application context) get FLAG_ACTIVITY_NEW_TASK.
+     */
     private fun startFirst(context: Context, vararg intents: Intent) {
+        val activity = context.findActivity()
         for (intent in intents) {
             try {
-                context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                if (activity != null) {
+                    activity.startActivity(intent)
+                } else {
+                    context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                }
                 return
             } catch (_: ActivityNotFoundException) {
                 // try the next one
@@ -100,5 +113,11 @@ object PermissionIntents {
                 // try the next one
             }
         }
+    }
+
+    private tailrec fun Context.findActivity(): Activity? = when (this) {
+        is Activity -> this
+        is ContextWrapper -> baseContext.findActivity()
+        else -> null
     }
 }
