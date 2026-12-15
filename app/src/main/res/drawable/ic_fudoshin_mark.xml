@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The held ring cropped to the mark: the status bar icon and the logo next to the wordmark.
+    White on transparent; Compose tints it.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="44"
+    android:viewportHeight="44">
+    <group
+        android:translateX="-32"
+        android:translateY="-32">
+        <path
+            android:pathData="M54,37A17,17 0,1 1,37.83,48.75"
+            android:strokeWidth="6"
+            android:strokeColor="#FFFFFFFF" />
+        <path
+            android:pathData="M54,49a5,5 0,1 1,0,10a5,5 0,1 1,0,-10z"
+            android:fillColor="#FFFFFFFF" />
+    </group>
+</vector>

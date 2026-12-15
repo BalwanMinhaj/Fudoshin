@@ -141,3 +141,13 @@ The spec's name, Unhooked, was too crowded, so the app is now **Fudoshin** (不�
 - A first trademark check (WIPO Global Brand Database, 2026-12-14) found no "Fudoshin" mark for software in the EU, Germany, the UK or the US. In Japan, 不動心 is registered for software (class 9), so leave Japan out if the app is ever published.
 - A distinctive name also helps tamper protection, which finds pages about the app by its name on screen.
 - The welcome screen explains what the name means.
+
+## Monochrome redesign (2026-12-14)
+
+The stock Material look felt generic, and the launcher icon was still a fishing hook from the old name. The owner picked a new design on a mock-up canvas, and it replaces spec §5's "dynamic color with a calm teal fallback":
+
+- **Monochrome.** Ink on warm paper (`#111111` on `#F4F4F2`), and the reverse in dark mode (`#F2F2F2` on `#0E0E0E`). No wallpaper colors. Cards are white with a hairline border. Blocking states, the selected tab, the main buttons and lock badges are in ink, so they stand out without color. Red is kept only for real errors.
+- **Two bundled fonts:** JetBrains Mono for times, headings, buttons and labels; Inter for sentences. Both are under the SIL Open Font License and listed, with the license text, on the licenses screen. They ship in the APK (about 1.3 MB), so the app still makes no network requests and uses no font provider.
+- **Progress first.** Home leads with a ring: the cold turkey's time left and how much is done, or, with no cold turkey, what's left of today's daily limits. Daily limits show as flat bars, time rules keep their 24-hour strip, and the block screen counts a cold turkey down by the second (screen readers get it to the minute).
+- **The held ring** is the logo: a ring four-fifths closed around a still centre, the same shape as Home's progress ring. It's the launcher icon (white on ink, also the themed-icon layer), the status bar icon, and the mark next to the name on Home and the welcome screen.
+- Material 3 Expressive stays: its components, motion and rounded shapes (a little less round than before).

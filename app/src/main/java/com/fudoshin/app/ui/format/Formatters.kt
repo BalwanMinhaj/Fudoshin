@@ -103,6 +103,14 @@ class Formats(
         }
     }
 
+    /** "1 d 23:12:08", or "23:12:08" under a day: the block screen's live countdown. Rounds up. */
+    fun countdown(ms: Long): String {
+        val seconds = (ms.coerceAtLeast(0) + 999) / 1000
+        val days = (seconds / 86_400).toInt()
+        val clock = String.format(locale, "%02d:%02d:%02d", seconds % 86_400 / 3600, seconds % 3600 / 60, seconds % 60)
+        return if (days > 0) resources.getString(R.string.countdown_days, days, clock) else clock
+    }
+
     /** "07:00" if [epochMs] is today, else "Tue 07:00". */
     fun timeSoon(epochMs: Long, nowMs: Long, zone: ZoneId = ZoneId.systemDefault()): String {
         val at = Instant.ofEpochMilli(epochMs).atZone(zone)

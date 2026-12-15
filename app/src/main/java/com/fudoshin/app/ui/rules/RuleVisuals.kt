@@ -56,8 +56,10 @@ fun DayTimeline(
         stringResource(R.string.timeline_description, format.ranges(blocked))
     }
     val track = MaterialTheme.colorScheme.surfaceVariant
-    val fill = MaterialTheme.colorScheme.error
+    val fill = MaterialTheme.colorScheme.onSurface
     val marker = MaterialTheme.colorScheme.onSurface
+    // A card-colored outline keeps the now marker visible on top of a blocked (ink) stretch.
+    val markerOutline = MaterialTheme.colorScheme.surfaceContainerLowest
     Column(
         modifier = modifier.semantics(mergeDescendants = true) { contentDescription = description },
         verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -77,7 +79,15 @@ fun DayTimeline(
             }
             if (nowMinute != null) {
                 val x = nowMinute * perMinute
-                drawRect(marker, topLeft = Offset(x - 1.5.dp.toPx(), -2.dp.toPx()), size = Size(3.dp.toPx(), size.height + 4.dp.toPx()))
+                val overhang = 3.dp.toPx()
+                val outline = 2.dp.toPx()
+                val width = 2.dp.toPx()
+                drawRect(
+                    markerOutline,
+                    topLeft = Offset(x - width / 2 - outline, -overhang - outline),
+                    size = Size(width + 2 * outline, size.height + 2 * (overhang + outline)),
+                )
+                drawRect(marker, topLeft = Offset(x - width / 2, -overhang), size = Size(width, size.height + 2 * overhang))
             }
         }
         Row(Modifier.fillMaxWidth()) {

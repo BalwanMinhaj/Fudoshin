@@ -1,57 +1,70 @@
 package com.fudoshin.app.ui.block
 
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Block
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.background
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.fudoshin.app.R
 import com.fudoshin.app.domain.tamper.TamperKind
 import com.fudoshin.app.ui.components.AppIcon
 import com.fudoshin.app.ui.components.ContentMaxWidth
+import com.fudoshin.app.ui.components.Eyebrow
+import com.fudoshin.app.ui.components.MonoBar
 import com.fudoshin.app.ui.format.Formats
 import com.fudoshin.app.ui.format.formats
+import kotlin.math.roundToInt
 
+/**
+ * Shown over a blocked app (spec §5.2). A cold turkey gets a live countdown and its progress;
+ * every other block says why in a title and a sentence.
+ */
 @Composable
 fun BlockScreen(
     info: BlockInfo,
     nowTrusted: Long,
     onGoHome: () -> Unit,
     onOpenApp: () -> Unit,
+    /** When the cold turkey ends, for the countdown. Null for other blocks. */
+    coldTurkeyEndsAt: Long? = null,
+    /** How much of the cold turkey is done, 0 to 1, if known. */
+    coldTurkeyProgress: Float? = null,
     exitButton: @Composable () -> Unit = {},
 ) {
     val format = formats()
-    val (title, body) = texts(info, nowTrusted, format)
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
         Box(
             modifier = Modifier
@@ -68,48 +81,25 @@ fun BlockScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Surface(
-                        modifier = Modifier
-                            .size(128.dp)
-                            .clip(MaterialShapes.Cookie9Sided.toShape()),
-                        color = MaterialTheme.colorScheme.errorContainer,
-                    ) {}
-                    AppIcon(info.packageName, info.appLabel, size = 64.dp)
-                    Surface(
-                        modifier = Modifier
-                            .align(Alignment.BottomEnd)
-                            .size(40.dp),
-                        shape = MaterialShapes.Circle.toShape(),
-                        color = MaterialTheme.colorScheme.error,
-                    ) {
-                        Icon(
-                            Icons.Outlined.Block,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onError,
-                            modifier = Modifier.padding(8.dp),
-                        )
-                    }
+                BlockedApp(info)
+                if (info.kind == BlockKind.COLD_TURKEY && coldTurkeyEndsAt != null) {
+                    ColdTurkeyCountdown(coldTurkeyEndsAt, nowTrusted, coldTurkeyProgress, format)
+                } else {
+                    val (title, body) = texts(info, nowTrusted, format)
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.headlineMedium,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.semantics { heading() },
+                    )
+                    Text(
+                        text = body,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                    )
                 }
-                Text(
-                    text = info.appLabel,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                )
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.headlineMedium,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.semantics { heading() },
-                )
-                Text(
-                    text = body,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                )
-                Spacer(Modifier.heightIn(min = 8.dp))
+                Spacer(Modifier.height(8.dp))
                 Button(
                     onClick = onGoHome,
                     modifier = Modifier
@@ -128,6 +118,76 @@ fun BlockScreen(
     }
 }
 
+/** The blocked app's icon, drained of color, and its name. */
+@Composable
+private fun BlockedApp(info: BlockInfo) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Box(
+            modifier = Modifier
+                .size(88.dp)
+                .clip(MaterialTheme.shapes.extraLarge)
+                .background(MaterialTheme.colorScheme.surfaceContainerLowest)
+                .border(BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), MaterialTheme.shapes.extraLarge),
+            contentAlignment = Alignment.Center,
+        ) {
+            AppIcon(info.packageName, info.appLabel, size = 56.dp, grayscale = true)
+        }
+        Text(
+            text = info.appLabel,
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+    }
+}
+
+@Composable
+private fun ColdTurkeyCountdown(endsAt: Long, now: Long, progress: Float?, format: Formats) {
+    val remaining = (endsAt - now).coerceAtLeast(0)
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Eyebrow(stringResource(R.string.block_label_cold_turkey))
+        // Read out to the minute: a screen reader doesn't need the seconds ticking.
+        val spoken = stringResource(R.string.block_title_cold_turkey, format.remaining(remaining))
+        Text(
+            text = format.countdown(remaining),
+            style = MaterialTheme.typography.displayMedium,
+            maxLines = 1,
+            autoSize = TextAutoSize.StepBased(minFontSize = 20.sp, maxFontSize = MaterialTheme.typography.displayMedium.fontSize),
+            textAlign = TextAlign.Center,
+            modifier = Modifier
+                .fillMaxWidth()
+                .clearAndSetSemantics {
+                    contentDescription = spoken
+                    heading()
+                },
+        )
+        Text(
+            text = stringResource(R.string.block_countdown_left),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        if (progress != null) {
+            MonoBar(progress, Modifier.padding(top = 12.dp), height = 4.dp)
+            Text(
+                text = stringResource(R.string.home_ring_done, (progress * 100).roundToInt()),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Text(
+            text = stringResource(R.string.block_body_cold_turkey, format.dateTime(endsAt)),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(top = 8.dp),
+        )
+    }
+}
+
 @Composable
 private fun texts(info: BlockInfo, now: Long, format: Formats): Pair<String, String> {
     val until = info.untilTrusted?.let { format.timeSoon(it, now) }
@@ -139,6 +199,7 @@ private fun texts(info: BlockInfo, now: Long, format: Formats): Pair<String, Str
                 stringResource(R.string.block_body_schedule, info.ruleName)
         BlockKind.ALLOWED_WINDOW -> stringResource(R.string.block_title_window) to
             (until?.let { stringResource(R.string.block_body_window, info.ruleName, it) } ?: stringResource(R.string.block_body_window_never, info.ruleName))
+        // Only when the end time is unknown; otherwise the countdown is shown.
         BlockKind.COLD_TURKEY -> stringResource(R.string.block_title_cold_turkey, format.remaining(info.remainingMs)) to
             stringResource(R.string.block_body_cold_turkey, format.dateTime(now + info.remainingMs))
         BlockKind.ADULT_FILTER_OFF -> stringResource(R.string.block_title_filter) to stringResource(R.string.block_body_filter)

@@ -11,14 +11,19 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.core.content.IntentCompat
 import com.fudoshin.app.MainActivity
+import com.fudoshin.app.data.repository.ColdTurkeyManager
 import com.fudoshin.app.data.repository.EmergencyExitManager
+import com.fudoshin.app.domain.coldturkey.ColdTurkeyEdits
 import com.fudoshin.app.ui.components.EmergencyExitDialog
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import com.fudoshin.app.data.apps.AppIconLoader
 import com.fudoshin.app.domain.policy.BlockReason
@@ -40,6 +45,7 @@ class BlockActivity : ComponentActivity() {
     @Inject lateinit var iconLoader: AppIconLoader
     @Inject lateinit var clock: TrustedClock
     @Inject lateinit var exits: EmergencyExitManager
+    @Inject lateinit var coldTurkeys: ColdTurkeyManager
 
     private var info by mutableStateOf<BlockInfo?>(null)
 
@@ -58,12 +64,29 @@ class BlockActivity : ComponentActivity() {
                 CompositionLocalProvider(LocalAppIconLoader provides iconLoader) {
                     val exitState by exits.state.collectAsStateWithLifecycle(initialValue = null)
                     var askExit by rememberSaveable { mutableStateOf(false) }
+                    // Ticks every second for the cold turkey countdown.
+                    val tick by produceState(clock.stamp()) {
+                        while (true) {
+                            delay(1_000)
+                            value = clock.stamp()
+                        }
+                    }
+                    val storedColdTurkey by coldTurkeys.coldTurkey.collectAsStateWithLifecycle(initialValue = null)
                     info?.let { current ->
+                        val coldTurkey = current.kind == BlockKind.COLD_TURKEY
+                        val endsAt = remember(current) { if (coldTurkey) clock.now() + current.remainingMs else null }
+                        val progress = if (coldTurkey) {
+                            storedColdTurkey?.advanced(tick)?.takeIf { it.isActive }?.let { ColdTurkeyEdits.progress(it, tick.trusted) }
+                        } else {
+                            null
+                        }
                         BlockScreen(
                             info = current,
-                            nowTrusted = clock.now(),
+                            nowTrusted = tick.trusted,
                             onGoHome = ::goHome,
                             onOpenApp = ::openFudoshin,
+                            coldTurkeyEndsAt = endsAt,
+                            coldTurkeyProgress = progress,
                             exitButton = { ExitButton(exitState?.left ?: 0, onClick = { askExit = true }) },
                         )
                         if (askExit) {

@@ -1,6 +1,8 @@
 package com.fudoshin.app.ui.rules
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -13,7 +15,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -23,12 +24,9 @@ import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.PauseCircle
 import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material.icons.outlined.TimerOff
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LargeTopAppBar
-import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -48,6 +46,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -70,7 +69,10 @@ import com.fudoshin.app.R
 import com.fudoshin.app.domain.rules.RuleStatus
 import com.fudoshin.app.ui.components.AppIcon
 import com.fudoshin.app.ui.components.ContentMaxWidth
+import com.fudoshin.app.ui.components.Eyebrow
 import com.fudoshin.app.ui.components.HeroIcon
+import com.fudoshin.app.ui.components.MonoBar
+import com.fudoshin.app.ui.components.PaperCard
 import com.fudoshin.app.ui.format.Formats
 import com.fudoshin.app.ui.format.formats
 
@@ -103,6 +105,8 @@ fun RulesScreen(
             ExtendedFloatingActionButton(
                 onClick = { onOpenRule(0) },
                 expanded = fabExpanded,
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
                 // The extended FAB hides its text from screen readers and reads the icon's description.
                 icon = { Icon(Icons.Filled.Add, contentDescription = stringResource(R.string.rules_add)) },
                 text = { Text(stringResource(R.string.rules_add)) },
@@ -154,29 +158,33 @@ private fun RuleCard(
 ) {
     val rule = card.rule
     val typeUi = rule.type.ui
-    Card(
+    val scheme = MaterialTheme.colorScheme
+    PaperCard(
         onClick = onOpen,
         modifier = modifier
             .widthIn(max = ContentMaxWidth)
             .fillMaxWidth(),
-        shape = MaterialTheme.shapes.extraLarge,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+        // A locked rule gets an ink border, so it stands out in the list.
+        emphasized = card.lockEndsAt != null,
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.Top) {
-                HeroIcon(
-                    icon = typeUi.icon,
-                    shape = typeUi.shape,
-                    size = 48.dp,
-                    containerColor = if (rule.enabled) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
-                    contentColor = if (rule.enabled) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(
-                        text = stringResource(typeUi.title),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.primary,
+            Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.Top) {
+                Box(
+                    modifier = Modifier
+                        .size(44.dp)
+                        .clip(MaterialTheme.shapes.medium)
+                        .background(scheme.surfaceContainer),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = typeUi.icon,
+                        contentDescription = null,
+                        modifier = Modifier.size(22.dp),
+                        tint = if (rule.enabled) scheme.onSurface else scheme.onSurfaceVariant,
                     )
+                }
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Eyebrow(stringResource(typeUi.title))
                     Text(
                         text = rule.name,
                         style = MaterialTheme.typography.titleMedium,
@@ -216,45 +224,46 @@ private fun StatusLine(card: RuleCardState, format: Formats) {
     when (val status = card.status) {
         RuleStatus.Paused -> StatusChip(Icons.Outlined.PauseCircle, stringResource(R.string.status_paused), scheme.surfaceVariant, scheme.onSurfaceVariant)
         RuleStatus.NotToday -> StatusChip(Icons.Outlined.TimerOff, stringResource(R.string.status_not_today), scheme.surfaceVariant, scheme.onSurfaceVariant)
+        // Blocking is the one state in ink, so it's the first thing you see in the list.
         is RuleStatus.LimitReached -> StatusChip(
             Icons.Outlined.Block,
             stringResource(R.string.status_limit_reached, format.timeSoon(status.untilTrusted, now)),
-            scheme.errorContainer,
-            scheme.onErrorContainer,
+            scheme.inverseSurface,
+            scheme.inverseOnSurface,
         )
         is RuleStatus.BlockingNow -> StatusChip(
             Icons.Outlined.Block,
             status.untilTrusted?.let { stringResource(R.string.status_blocking_until, format.timeSoon(it, now)) }
                 ?: stringResource(R.string.status_blocking_always),
-            scheme.errorContainer,
-            scheme.onErrorContainer,
+            scheme.inverseSurface,
+            scheme.inverseOnSurface,
         )
         is RuleStatus.AllowedNow -> StatusChip(
             Icons.Outlined.CheckCircle,
             status.nextBlockTrusted?.let { stringResource(R.string.status_allowed_until, format.timeSoon(it, now)) }
                 ?: stringResource(R.string.status_allowed_always),
-            scheme.secondaryContainer,
-            scheme.onSecondaryContainer,
+            scheme.surfaceContainer,
+            scheme.onSurface,
         )
         is RuleStatus.ExitPause -> StatusChip(
             Icons.Outlined.PauseCircle,
             stringResource(R.string.status_exit_pause, format.timeSoon(status.untilTrusted, now)),
-            scheme.tertiaryContainer,
-            scheme.onTertiaryContainer,
+            scheme.secondaryContainer,
+            scheme.onSecondaryContainer,
         )
         is RuleStatus.LimitLeft -> Column(
             modifier = Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Icon(Icons.Outlined.Timer, contentDescription = null, modifier = Modifier.size(18.dp), tint = scheme.primary)
+                Icon(Icons.Outlined.Timer, contentDescription = null, modifier = Modifier.size(18.dp), tint = scheme.onSurface)
                 Text(
                     text = stringResource(R.string.status_limit_left, format.duration(status.leftMs)),
                     style = MaterialTheme.typography.titleSmall,
-                    color = scheme.primary,
+                    color = scheme.onSurface,
                 )
             }
-            LinearWavyProgressIndicator(progress = { status.fraction }, modifier = Modifier.fillMaxWidth())
+            MonoBar(status.fraction)
             Text(
                 text = stringResource(R.string.status_limit_left_detail, format.duration(status.usedMs), format.duration(status.limitMs)),
                 style = MaterialTheme.typography.bodySmall,
@@ -305,19 +314,19 @@ private fun AppIconsRow(apps: List<RuleApp>) {
 
 @Composable
 private fun LockBadge(text: String) {
-    Surface(shape = CircleShape, color = MaterialTheme.colorScheme.tertiaryContainer, modifier = Modifier.testTag(LOCK_BADGE_TAG)) {
+    Surface(
+        shape = MaterialTheme.shapes.small,
+        color = MaterialTheme.colorScheme.inverseSurface,
+        contentColor = MaterialTheme.colorScheme.inverseOnSurface,
+        modifier = Modifier.testTag(LOCK_BADGE_TAG),
+    ) {
         Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(
-                Icons.Outlined.Lock,
-                contentDescription = null,
-                modifier = Modifier.size(16.dp),
-                tint = MaterialTheme.colorScheme.onTertiaryContainer,
-            )
-            Text(text, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onTertiaryContainer)
+            Icon(Icons.Outlined.Lock, contentDescription = null, modifier = Modifier.size(16.dp))
+            Text(text, style = MaterialTheme.typography.labelMedium)
         }
     }
 }

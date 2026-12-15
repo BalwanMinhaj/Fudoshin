@@ -49,8 +49,9 @@ fun WelcomeScreen(onGetStarted: () -> Unit) {
     ) { padding ->
         CenteredColumn(Modifier.padding(padding)) {
             HeroIcon(
-                painter = painterResource(R.drawable.ic_launcher_foreground),
-                shape = MaterialShapes.Cookie9Sided,
+                // The app icon: the held ring on an ink circle.
+                painter = painterResource(R.drawable.ic_fudoshin_mark),
+                shape = MaterialShapes.Circle,
                 size = 160.dp,
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary,

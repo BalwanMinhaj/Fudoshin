@@ -14,6 +14,8 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
@@ -23,9 +25,12 @@ import com.fudoshin.app.data.apps.AppIconLoader
 /** Provided by MainActivity. Null in previews and tests, where a letter is shown instead. */
 val LocalAppIconLoader = staticCompositionLocalOf<AppIconLoader?> { null }
 
-/** An app's icon. Decorative: the app's name is always shown next to it. */
+/**
+ * An app's icon. Decorative: the app's name is always shown next to it. [grayscale] drains the
+ * color, as on the block screen.
+ */
 @Composable
-fun AppIcon(packageName: String, label: String, modifier: Modifier = Modifier, size: Dp = 40.dp) {
+fun AppIcon(packageName: String, label: String, modifier: Modifier = Modifier, size: Dp = 40.dp, grayscale: Boolean = false) {
     val loader = LocalAppIconLoader.current
     val sizePx = with(LocalDensity.current) { size.roundToPx() }
     val icon: ImageBitmap? by produceState(loader?.cached(packageName, sizePx), packageName, sizePx, loader) {
@@ -33,7 +38,12 @@ fun AppIcon(packageName: String, label: String, modifier: Modifier = Modifier, s
     }
     val current = icon
     if (current != null) {
-        Image(bitmap = current, contentDescription = null, modifier = modifier.size(size))
+        Image(
+            bitmap = current,
+            contentDescription = null,
+            modifier = modifier.size(size),
+            colorFilter = if (grayscale) Grayscale else null,
+        )
     } else {
         Box(
             modifier = modifier
@@ -50,3 +60,5 @@ fun AppIcon(packageName: String, label: String, modifier: Modifier = Modifier, s
         }
     }
 }
+
+private val Grayscale = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) })

@@ -128,9 +128,19 @@
     <string name="home_start_cold_turkey">Start cold turkey</string>
     <string name="home_today_title">Today</string>
     <string name="home_today_empty">Add a rule to see your screen time here.</string>
-    <string name="home_today_total_label">on apps with rules</string>
+    <string name="home_today_used">%1$s used</string>
     <string name="home_today_left">%1$s left of %2$s</string>
-    <string name="home_today_reached">Limit reached. Back tomorrow.</string>
+    <string name="home_today_back_tomorrow">Back tomorrow</string>
+    <plurals name="home_today_limits">
+        <item quantity="one">Today · %d daily limit</item>
+        <item quantity="other">Today · %d daily limits</item>
+    </plurals>
+    <string name="home_protected">Protected</string>
+    <!-- Inside the progress ring on Home -->
+    <string name="home_ring_left">Left</string>
+    <string name="home_ring_left_today">Left today</string>
+    <string name="home_ring_done">%1$d%% done</string>
+    <string name="home_ring_of">of %1$s</string>
     <string name="home_today_no_usage_access">Turn on Usage access to see your screen time.</string>
     <string name="home_banner_title">Protection is off</string>
     <string name="home_banner_body">Some permissions are missing.</string>
@@ -341,6 +351,10 @@
     <string name="block_body_window">This app is only allowed at set times (rule: %1$s). It opens at %2$s.</string>
     <string name="block_body_window_never">This app is only allowed at set times (rule: %1$s).</string>
     <string name="block_title_cold_turkey">Cold turkey: %1$s left</string>
+    <string name="block_label_cold_turkey">Cold turkey</string>
+    <string name="block_countdown_left">left</string>
+    <!-- Days, then hours:minutes:seconds, e.g. "1 d 23:12:08" -->
+    <string name="countdown_days">%1$d d %2$s</string>
     <string name="block_body_cold_turkey">Ends %1$s. A cold turkey can\'t be stopped early.</string>
     <string name="block_title_filter">Browsers are blocked</string>
     <string name="block_body_filter">The adult filter is off. Set Private DNS back to the filter hostname to use browsers again.</string>
@@ -424,7 +438,6 @@
 
     <!-- Home: running cold turkey -->
     <string name="home_cold_turkey_active">Cold turkey active</string>
-    <string name="home_cold_turkey_left">%1$s left</string>
     <string name="home_cold_turkey_ends">Ends %1$s. It can\'t be stopped early.</string>
     <plurals name="home_cold_turkey_blocking">
         <item quantity="one">Blocking %d app</item>
@@ -435,7 +448,7 @@
         <item quantity="other">Blocking everything except %d apps you kept</item>
     </plurals>
     <string name="home_cold_turkey_all">Blocking everything except the always-allowed apps</string>
-    <string name="home_extend">Extend</string>
+    <string name="home_extend">Extend cold turkey</string>
 
     <!-- Adult filter: needed first, and the 24-hour turn-off (spec §3.6, §7.4) -->
     <string name="filter_first_body">Cold turkeys and locked rules need the adult filter on, so they can\'t be got around by changing Private DNS.</string>
@@ -536,8 +549,9 @@
 
     <!-- Open-source licenses (Settings) -->
     <string name="licenses_title">Open-source licenses</string>
-    <string name="licenses_intro">Fudoshin is built with these open-source libraries.</string>
+    <string name="licenses_intro">Fudoshin is built with these open-source libraries and fonts.</string>
     <string name="licenses_apache" translatable="false">Apache License 2.0</string>
+    <string name="licenses_ofl" translatable="false">SIL Open Font License 1.1</string>
     <string name="licenses_show_text">Show license text</string>
     <string name="licenses_hide_text">Hide license text</string>
     <string name="lib_androidx" translatable="false">AndroidX: Core, Activity, Lifecycle, Navigation, DataStore, Hilt integration</string>
@@ -548,4 +562,8 @@
     <string name="lib_owner_aosp" translatable="false">© The Android Open Source Project</string>
     <string name="lib_owner_dagger" translatable="false">© The Dagger Authors</string>
     <string name="lib_owner_jetbrains" translatable="false">© JetBrains s.r.o. and Kotlin contributors</string>
+    <string name="lib_font_inter" translatable="false">Inter (font)</string>
+    <string name="lib_owner_inter" translatable="false">© 2020 The Inter Project Authors</string>
+    <string name="lib_font_jetbrains_mono" translatable="false">JetBrains Mono (font)</string>
+    <string name="lib_owner_jetbrains_mono" translatable="false">© 2020 The JetBrains Mono Project Authors</string>
 </resources>

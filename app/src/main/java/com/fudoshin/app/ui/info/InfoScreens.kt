@@ -1,5 +1,6 @@
 package com.fudoshin.app.ui.info
 
+import androidx.annotation.RawRes
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
@@ -151,8 +152,16 @@ private fun Bullet(text: String) {
     }
 }
 
-/** Every library Fudoshin ships (spec: AndroidX, Hilt, Room and Kotlin libraries only). */
-private data class Library(@StringRes val name: Int, @StringRes val owner: Int)
+private enum class License(@StringRes val title: Int, @RawRes val text: Int) {
+    APACHE_2_0(R.string.licenses_apache, R.raw.apache_license_2_0),
+    OFL_1_1(R.string.licenses_ofl, R.raw.ofl_1_1),
+}
+
+/**
+ * Every library and font Fudoshin ships (spec: AndroidX, Hilt, Room and Kotlin libraries only;
+ * the two fonts are bundled files, not code).
+ */
+private data class Library(@StringRes val name: Int, @StringRes val owner: Int, val license: License = License.APACHE_2_0)
 
 private val LIBRARIES = listOf(
     Library(R.string.lib_androidx, R.string.lib_owner_aosp),
@@ -160,15 +169,12 @@ private val LIBRARIES = listOf(
     Library(R.string.lib_room, R.string.lib_owner_aosp),
     Library(R.string.lib_hilt, R.string.lib_owner_dagger),
     Library(R.string.lib_kotlin, R.string.lib_owner_jetbrains),
+    Library(R.string.lib_font_inter, R.string.lib_owner_inter, License.OFL_1_1),
+    Library(R.string.lib_font_jetbrains_mono, R.string.lib_owner_jetbrains_mono, License.OFL_1_1),
 )
 
 @Composable
 private fun LicensesScreen(onBack: () -> Unit) {
-    val resources = LocalResources.current
-    var showText by rememberSaveable { mutableStateOf(false) }
-    val licenseText = remember(showText, resources) {
-        if (!showText) "" else resources.openRawResource(R.raw.apache_license_2_0).bufferedReader().use { it.readText() }
-    }
     InfoScaffold(R.string.licenses_title, onBack) {
         item {
             Text(
@@ -181,24 +187,32 @@ private fun LicensesScreen(onBack: () -> Unit) {
             InfoCard(Icons.Outlined.PhoneAndroid, stringResource(lib.name)) {
                 Text(stringResource(lib.owner), style = MaterialTheme.typography.bodyMedium)
                 Text(
-                    text = stringResource(R.string.licenses_apache),
+                    text = stringResource(lib.license.title),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.primary,
                 )
             }
         }
-        item {
-            InfoCard(Icons.Outlined.Description, stringResource(R.string.licenses_apache)) {
-                OutlinedButton(onClick = { showText = !showText }) {
-                    Text(stringResource(if (showText) R.string.licenses_hide_text else R.string.licenses_show_text))
-                }
-                AnimatedVisibility(visible = showText) {
-                    Text(
-                        text = licenseText,
-                        style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
-                    )
-                }
-            }
+        items(License.entries, key = { it.name }) { LicenseTextCard(it) }
+    }
+}
+
+@Composable
+private fun LicenseTextCard(license: License) {
+    val resources = LocalResources.current
+    var showText by rememberSaveable(license) { mutableStateOf(false) }
+    val licenseText = remember(showText, resources) {
+        if (!showText) "" else resources.openRawResource(license.text).bufferedReader().use { it.readText() }
+    }
+    InfoCard(Icons.Outlined.Description, stringResource(license.title)) {
+        OutlinedButton(onClick = { showText = !showText }) {
+            Text(stringResource(if (showText) R.string.licenses_hide_text else R.string.licenses_show_text))
+        }
+        AnimatedVisibility(visible = showText) {
+            Text(
+                text = licenseText,
+                style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
+            )
         }
     }
 }
