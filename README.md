@@ -8,6 +8,20 @@ A free, private Android app that blocks compulsive phone use. Fudoshin makes no 
 - **Tamper protection:** while protection is on, uninstalling, force-stopping and the settings that would switch protection off are guarded.
 - **Emergency exits:** two a month, each pausing time rules for 15 minutes. They never stop a cold turkey or the filter.
 
+## Install
+
+Fudoshin isn't on Google Play yet. It runs on Android 10 or later.
+
+1. Download the APK from the [latest release](https://github.com/BalwanMinhaj/Fudoshin/releases/latest) on your phone and open it.
+2. When Android asks, allow your browser or Files app to install unknown apps, then tap **Install**. If Play Protect warns that the app is unknown, choose to install anyway.
+3. Open Fudoshin and follow the setup. On Android 13 and later, Android blocks the Accessibility and device admin switches for apps installed from a file. Use the "Greyed out, or Restricted setting?" card on the permission page: it opens **App info**, where you tap **⋮ → Allow restricted settings**, then turn the switch on.
+
+To update, install the newer APK over the old one while no cold turkey, locked rule or adult filter is on. While protection is on, Fudoshin guards the installer and may close it.
+
+Each release lists the APK's SHA-256 checksum, and the signing key stays the same from release to release, so Android only accepts updates that come from here.
+
+## Documentation
+
 The full specification is in [docs/SPEC.md](docs/SPEC.md); approved changes and implementation notes are in [docs/DECISIONS.md](docs/DECISIONS.md). The privacy policy is [docs/PRIVACY.md](docs/PRIVACY.md). A step-by-step phone test, including how to get out of protection while testing, is in [docs/TESTING.md](docs/TESTING.md).
 
 ## Requirements
@@ -34,10 +48,13 @@ From a terminal (use the JDK bundled with Android Studio as `JAVA_HOME`):
 
 ### Release build
 
-Release builds use R8 (`isMinifyEnabled` and `isShrinkResources`). Room, Hilt and kotlinx.serialization ship their own keep rules; [app/proguard-rules.pro](app/proguard-rules.pro) only keeps line numbers. To publish, add a signing config and run:
+Release builds use R8 (`isMinifyEnabled` and `isShrinkResources`). Room, Hilt and kotlinx.serialization ship their own keep rules; [app/proguard-rules.pro](app/proguard-rules.pro) only keeps line numbers.
+
+They're signed with the key named in `keystore.properties` in the project folder, which git ignores. Without that file, release builds come out unsigned. [docs/PLAY_STORE.md](docs/PLAY_STORE.md) shows how to create the key and the file.
 
 ```sh
-./gradlew bundleRelease          # app/build/outputs/bundle/release/
+./gradlew assembleRelease        # APK for GitHub releases, in app/build/outputs/apk/release/
+./gradlew bundleRelease          # app bundle for Google Play, in app/build/outputs/bundle/release/
 ```
 
 ## Setting up on a phone
@@ -71,3 +88,7 @@ Dependencies are limited to AndroidX, Hilt, Room and Kotlin libraries.
 ## What it can't prevent
 
 Safe mode, a computer with USB debugging already on, and a factory reset can all get past protection; no app can fully prevent these. Work profiles aren't covered. The in-app "How protection works" page lists all the known limits.
+
+## License
+
+Fudoshin is free software under the [GNU General Public License v3.0](LICENSE). The bundled Inter and JetBrains Mono fonts are under the [SIL Open Font License 1.1](app/src/main/res/raw/ofl_1_1.txt).
