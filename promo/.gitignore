@@ -1,0 +1,5 @@
+# Rendered frames, the mixed narration and the finished video are rebuilt by prepare.py and FudoshinAd.java.
+build/
+out/
+# AI-generated voice takes: large, and not ours to relicense, so they stay out of the repository.
+narration/
