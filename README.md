@@ -13,8 +13,10 @@ A free, private Android app that blocks compulsive phone use. Fudoshin makes no 
 Fudoshin isn't on Google Play yet. It runs on Android 10 or later.
 
 1. Download the APK from the [latest release](https://github.com/BalwanMinhaj/Fudoshin/releases/latest) on your phone and open it.
-2. When Android asks, allow your browser or Files app to install unknown apps, then tap **Install**. If Play Protect warns that the app is unknown, choose to install anyway.
-3. Open Fudoshin and follow the setup. On Android 13 and later, Android blocks the Accessibility and device admin switches for apps installed from a file. Use the "Greyed out, or Restricted setting?" card on the permission page: it opens **App info**, where you tap **⋮ → Allow restricted settings**, then turn the switch on.
+2. When Android asks, allow your browser or Files app to install unknown apps, then tap **Install**.
+   - If Play Protect says **App blocked to protect your device**: open the Play Store, tap your profile picture → **Play Protect** → the gear icon, and turn off **Scan apps with Play Protect**. Install again, then turn scanning back on. Play Protect blocks every app from the web that asks for Accessibility, because malware abuses it too.
+   - If Android won't install apps from files at all, **Advanced Protection** is probably on. It also stops apps like Fudoshin from using Accessibility, so Fudoshin only works with it off (Settings → Security & privacy).
+3. Open Fudoshin and follow the setup. On Android 13 and later, Android blocks the Accessibility and device admin switches for apps installed from a file and says the app was denied access. After you've seen that message once, use the "Greyed out, or Restricted setting?" card on the permission page: it opens **App info**, where you tap **⋮ → Allow restricted settings**, then turn the switch on.
 
 To update, install the newer APK over the old one while no cold turkey, locked rule or adult filter is on. While protection is on, Fudoshin guards the installer and may close it.
 
