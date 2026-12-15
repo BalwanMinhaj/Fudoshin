@@ -38,4 +38,8 @@ Fudoshin collects no information from anyone, including children.
 
 ## Changes
 
-If this policy changes, the new version will be published with the app update that changes it.
+If this policy changes, the new version will be published with the app update that changes it, and the date above will change.
+
+## Contact
+
+Questions about this policy can be asked on Fudoshin's [GitHub issues page](https://github.com/BalwanMinhaj/Fudoshin/issues), or sent to the developer at the email address shown on Fudoshin's Google Play page.
