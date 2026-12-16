@@ -65,7 +65,7 @@
     <string name="disclosure_already_on">This is on. Thank you.</string>
 
     <string name="disclosure_accessibility_title">Allow Fudoshin to see which app is open</string>
-    <string name="disclosure_accessibility_uses">Fudoshin uses Android\'s Accessibility service. It reads which app is on screen, and the text on Settings and browser screens.</string>
+    <string name="disclosure_accessibility_uses">Fudoshin uses Android\'s Accessibility service. It reads which app is on screen, and the text on Settings and browser screens. If you block or limit YouTube Shorts, it also checks whether YouTube is showing Shorts.</string>
     <string name="disclosure_accessibility_why">This is how Fudoshin blocks apps when a limit is reached. It also stops its own protection from being turned off or uninstalled while it\'s active.</string>
     <string name="disclosure_accessibility_next">On the next screen, turn on Fudoshin.</string>
     <string name="disclosure_restricted_title">Greyed out, or \"Restricted setting\"?</string>
@@ -119,7 +119,7 @@
 
     <!-- Accessibility service, shown in Android\'s Accessibility settings -->
     <string name="accessibility_service_summary">Blocks apps when your limits are reached</string>
-    <string name="accessibility_service_description">Fudoshin reads which app is on screen and the text on Settings and browser screens. It uses this only to block apps you chose to limit, and to protect its own settings while protection is on. Nothing leaves your phone.</string>
+    <string name="accessibility_service_description">Fudoshin reads which app is on screen and the text on Settings and browser screens, and, if you block or limit YouTube Shorts, whether YouTube is showing Shorts. It uses this only to block apps you chose to limit, to leave Shorts, and to protect its own settings while protection is on. Nothing leaves your phone.</string>
 
     <!-- Home -->
     <string name="home_title">Fudoshin</string>
@@ -173,6 +173,8 @@
     <string name="status_exit_pause">Emergency exit: not blocking until %1$s</string>
     <string name="status_time_other_day">%1$s %2$s</string>
     <string name="rules_lock_left">Locked · %1$s left · until %2$s</string>
+    <!-- "YouTube Shorts" as an item in the app lists of rules and cold turkeys. -->
+    <string name="shorts_target_label" translatable="false">YouTube Shorts</string>
     <string name="timeline_description">Today: blocked %1$s</string>
     <string name="timeline_description_none">Today: not blocked</string>
     <string name="timeline_range">%1$s to %2$s</string>
@@ -341,6 +343,7 @@
 
     <!-- Block screen (spec §5.2) -->
     <string name="block_go_home">Go home</string>
+    <string name="block_back_to_youtube">Back to YouTube</string>
     <string name="block_fix_filter">Open Fudoshin</string>
     <string name="block_title_limit">Daily limit reached</string>
     <string name="block_body_limit">You\'ve used today\'s time for %1$s. It opens again at %2$s.</string>
@@ -531,6 +534,7 @@
         <item>Work profiles and other users on the phone aren\'t covered.</item>
         <item>Android can switch the Accessibility service off, for example after an update. Blocking stops until it\'s back on, and Home shows \"Protection is off\".</item>
         <item>A blocked app can show for a moment before the block screen appears.</item>
+        <item>Shorts blocking works in the YouTube app, not on youtube.com in a browser. A Short can play for a moment before it closes. A YouTube update can rename the parts Fudoshin looks for, and then Shorts open until Fudoshin is updated.</item>
     </string-array>
 
     <!-- Privacy (Settings) -->
@@ -541,7 +545,7 @@
     <string name="privacy_kept_title">What\'s kept on your phone</string>
     <string name="privacy_kept_body">Your rules, cold turkeys, the dates you used emergency exits, and how long you used each app per day. Usage older than 30 days is deleted. Everything is removed when you uninstall Fudoshin or clear its storage.</string>
     <string name="privacy_accessibility_title">What the Accessibility service sees</string>
-    <string name="privacy_accessibility_body">Which app is on screen. While protection is on, also the text of Settings screens and browsers\' own controls, such as menus and the address bar, to spot the screens it guards. It\'s checked on the spot and never stored or sent. Web pages and other apps, such as your messages, are never read.</string>
+    <string name="privacy_accessibility_body">Which app is on screen. While protection is on, also the text of Settings screens and browsers\' own controls, such as menus and the address bar, to spot the screens it guards. If you block or limit YouTube Shorts, also whether YouTube\'s Shorts player or Shorts tab is showing; video titles and comments aren\'t read. It\'s checked on the spot and never stored or sent. Web pages and other apps, such as your messages, are never read.</string>
     <string name="privacy_usage_title">Usage access</string>
     <string name="privacy_usage_body">Android\'s usage statistics are used to count how long you used apps today, for daily limits and the Today view on Home.</string>
     <string name="privacy_filter_title">The adult filter</string>

@@ -1,6 +1,6 @@
 # Fudoshin privacy policy
 
-Last updated: 14 December 2026
+Last updated: 16 December 2026
 
 Fudoshin is an app that blocks distracting apps and adult websites on your Android phone. This policy explains what it does with your information. In short: **nothing leaves your phone.**
 
@@ -20,7 +20,7 @@ All of it is removed when you uninstall Fudoshin or clear its storage. It isn't 
 
 ## Permissions and why they're used
 
-- **Accessibility service:** to see which app is on screen, so blocked apps can be closed. While protection is on, it also reads the text of Settings screens and of browsers' own controls, such as menus and the address bar, to spot the screens it guards, such as the page to uninstall Fudoshin. This is checked on the spot and never stored or sent. Web pages and other apps, such as your messages, are never read.
+- **Accessibility service:** to see which app is on screen, so blocked apps can be closed. While protection is on, it also reads the text of Settings screens and of browsers' own controls, such as menus and the address bar, to spot the screens it guards, such as the page to uninstall Fudoshin. If you block or limit YouTube Shorts, it also checks whether the YouTube app is showing its Shorts player or Shorts tab; video titles and comments aren't read. This is checked on the spot and never stored or sent. Web pages and other apps, such as your messages, are never read.
 - **Usage access:** to count how long you used apps today.
 - **Device admin:** only so Fudoshin can't be uninstalled while protection is on. It uses no admin policies: it can't lock, wipe or monitor your phone.
 - **Notifications:** for "5 minutes left" warnings and protection alerts.

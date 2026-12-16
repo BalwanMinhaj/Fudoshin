@@ -17,12 +17,15 @@ import androidx.core.content.ContextCompat
 import com.fudoshin.app.R
 import com.fudoshin.app.domain.model.FilterStatus
 import com.fudoshin.app.domain.policy.Decision
+import com.fudoshin.app.domain.shorts.ShortsDetector
+import com.fudoshin.app.domain.shorts.ShortsTarget
 import com.fudoshin.app.domain.tamper.TamperKind
 import com.fudoshin.app.domain.tamper.TamperRules
 import com.fudoshin.app.domain.tamper.WindowSource
 import com.fudoshin.app.service.enforcement.Enforcer
 import com.fudoshin.app.service.permissions.PermissionChecker
 import com.fudoshin.app.service.permissions.PermissionKind
+import com.fudoshin.app.service.shorts.ShortsReader
 import com.fudoshin.app.service.tamper.AppInfoPass
 import com.fudoshin.app.service.tamper.ScreenReader
 import com.fudoshin.app.ui.block.BlockActivity
@@ -38,7 +41,8 @@ import javax.inject.Inject
 
 /**
  * Detects the app on screen and blocks it when a rule or cold turkey says so (spec §7.1, §7.2),
- * and guards the screens that could switch protection off (spec §7.3, D1, D3).
+ * guards the screens that could switch protection off (spec §7.3, D1, D3), and leaves YouTube
+ * Shorts when a rule or cold turkey naming them says so (docs/DECISIONS.md, "YouTube Shorts").
  *
  * Checks run on window changes (content changes throttled to ~700 ms) and on a 2-second tick,
  * so an app is also blocked mid-session when its limit runs out or a schedule starts.
@@ -56,6 +60,14 @@ class BlockerAccessibilityService : AccessibilityService() {
     private var lastBlockedPackage: String? = null
     private var lastBlockedAt = 0L
     private val recheck = Runnable { check() }
+
+    /** Checks once more at the end of a throttled burst, so its last change isn't missed. */
+    private val trailingCheck = Runnable {
+        lastContentCheck = SystemClock.elapsedRealtime()
+        check()
+    }
+    private var lastShortsExit = 0L
+    private val recentShortsExits = ArrayDeque<Long>()
 
     private val appLabel by lazy { getString(R.string.app_name) }
     private val phrases by lazy { ScreenReader.phrases(this) }
@@ -103,9 +115,14 @@ class BlockerAccessibilityService : AccessibilityService() {
             }
             AccessibilityEvent.TYPE_WINDOWS_CHANGED, AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED -> {
                 val now = SystemClock.elapsedRealtime()
-                if (now - lastContentCheck >= CONTENT_THROTTLE_MS) {
+                val sinceLast = now - lastContentCheck
+                if (sinceLast >= CONTENT_THROTTLE_MS) {
                     lastContentCheck = now
+                    handler.removeCallbacks(trailingCheck)
                     check()
+                } else if (!handler.hasCallbacks(trailingCheck)) {
+                    // E.g. a Short's player finishing its layout just after the last check.
+                    handler.postDelayed(trailingCheck, CONTENT_THROTTLE_MS - sinceLast)
                 }
             }
             else -> Unit // the service only subscribes to the window events above
@@ -144,7 +161,8 @@ class BlockerAccessibilityService : AccessibilityService() {
         if (scope == null) return
         val screenOn = isScreenInUse()
         val active = if (screenOn) activePackage() else null
-        enforcer.onForeground(active)
+        val shorts = screenOn && shortsOnScreen()
+        enforcer.onForeground(active, shorts)
         if (!screenOn) return
         if (checkTamper()) return
         for (pkg in visibleApps(active)) {
@@ -154,6 +172,53 @@ class BlockerAccessibilityService : AccessibilityService() {
                 return
             }
         }
+        if (shorts) checkShorts()
+    }
+
+    /**
+     * Whether Shorts are playing in a YouTube window on screen. Only looked for while a rule or
+     * cold turkey names YouTube Shorts.
+     */
+    private fun shortsOnScreen(): Boolean {
+        if (!enforcer.watchesShorts()) return false
+        for ((root, _) in appWindowRoots()) {
+            if (root.packageName?.toString() != ShortsDetector.YOUTUBE) continue
+            val signals = try {
+                ShortsReader.read(root)
+            } catch (_: RuntimeException) {
+                continue
+            }
+            if (ShortsDetector.isShorts(signals)) return true
+        }
+        return false
+    }
+
+    /** Shorts are on screen: leave them if a rule or cold turkey naming YouTube Shorts blocks them now. */
+    private fun checkShorts() {
+        val decision = enforcer.decide(ShortsTarget.ID)
+        if (decision is Decision.Block) leaveShorts(decision)
+    }
+
+    /**
+     * Back returns to where the Short was opened from: the feed, search, or YouTube's Home tab.
+     * If Back keeps landing on Shorts (a link that opened YouTube straight into one), go home.
+     * Then the block screen says why; its button returns to YouTube.
+     */
+    private fun leaveShorts(decision: Decision.Block) {
+        val now = SystemClock.elapsedRealtime()
+        if (now - lastShortsExit < SHORTS_COOLDOWN_MS) return
+        lastShortsExit = now
+        while (recentShortsExits.isNotEmpty() && now - recentShortsExits.first() > SHORTS_LOOP_WINDOW_MS) {
+            recentShortsExits.removeFirst()
+        }
+        recentShortsExits.addLast(now)
+        if (recentShortsExits.size >= SHORTS_BACKS_BEFORE_HOME) {
+            recentShortsExits.clear()
+            performGlobalAction(GLOBAL_ACTION_HOME)
+        } else {
+            performGlobalAction(GLOBAL_ACTION_BACK)
+        }
+        handler.postDelayed({ startActivity(BlockActivity.intent(this, ShortsTarget.ID, decision)) }, LAUNCH_DELAY_MS)
     }
 
     private fun isScreenInUse(): Boolean {
@@ -279,5 +344,13 @@ class BlockerAccessibilityService : AccessibilityService() {
         const val DEBOUNCE_MS = 1_500L
         const val LAUNCH_DELAY_MS = 150L
         const val GRANT_CHECK_MS = 3_000L
+        /**
+         * Long enough for YouTube to finish leaving the Short before Shorts are checked again.
+         * On a slow emulator the player stayed on screen for about a second after Back.
+         */
+        const val SHORTS_COOLDOWN_MS = 2_000L
+        /** Three exits this close together mean Back keeps landing on Shorts. */
+        const val SHORTS_LOOP_WINDOW_MS = 10_000L
+        const val SHORTS_BACKS_BEFORE_HOME = 3
     }
 }

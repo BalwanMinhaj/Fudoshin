@@ -16,6 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.core.content.IntentCompat
 import com.fudoshin.app.MainActivity
+import com.fudoshin.app.R
 import com.fudoshin.app.data.repository.ColdTurkeyManager
 import com.fudoshin.app.data.repository.EmergencyExitManager
 import com.fudoshin.app.domain.coldturkey.ColdTurkeyEdits
@@ -28,6 +29,7 @@ import kotlinx.coroutines.launch
 import com.fudoshin.app.data.apps.AppIconLoader
 import com.fudoshin.app.domain.policy.BlockReason
 import com.fudoshin.app.domain.policy.Decision
+import com.fudoshin.app.domain.shorts.ShortsTarget
 import com.fudoshin.app.domain.tamper.TamperKind
 import com.fudoshin.app.domain.time.TrustedClock
 import com.fudoshin.app.ui.components.LocalAppIconLoader
@@ -37,7 +39,8 @@ import javax.inject.Inject
 
 /**
  * The full-screen block screen shown over a blocked app (spec §5.2). It belongs to Fudoshin, so
- * it is never blocked itself, and back goes home (spec §9).
+ * it is never blocked itself, and back goes home (spec §9). For YouTube Shorts, back returns to
+ * YouTube instead: the Short is already gone and the rest of YouTube stays usable.
  */
 @AndroidEntryPoint
 class BlockActivity : ComponentActivity() {
@@ -56,7 +59,7 @@ class BlockActivity : ComponentActivity() {
         onBackPressedDispatcher.addCallback(
             this,
             object : OnBackPressedCallback(true) {
-                override fun handleOnBackPressed() = goHome()
+                override fun handleOnBackPressed() = leave()
             },
         )
         setContent {
@@ -83,7 +86,7 @@ class BlockActivity : ComponentActivity() {
                         BlockScreen(
                             info = current,
                             nowTrusted = tick.trusted,
-                            onGoHome = ::goHome,
+                            onGoHome = ::leave,
                             onOpenApp = ::openFudoshin,
                             coldTurkeyEndsAt = endsAt,
                             coldTurkeyProgress = progress,
@@ -115,7 +118,7 @@ class BlockActivity : ComponentActivity() {
     private fun useExit(packageName: String) {
         lifecycleScope.launch {
             if (exits.use() == null) return@launch
-            val launch = packageManager.getLaunchIntentForPackage(packageName)
+            val launch = packageManager.getLaunchIntentForPackage(ShortsTarget.appOf(packageName))
             if (launch != null) {
                 startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                 finish()
@@ -123,6 +126,11 @@ class BlockActivity : ComponentActivity() {
                 goHome()
             }
         }
+    }
+
+    /** Go home, or for YouTube Shorts back to YouTube: Fudoshin already left the Short. */
+    private fun leave() {
+        if (info?.packageName == ShortsTarget.ID) finish() else goHome()
     }
 
     private fun goHome() {
@@ -138,7 +146,13 @@ class BlockActivity : ComponentActivity() {
         finish()
     }
 
-    private fun labelOf(packageName: String): String = try {
+    private fun labelOf(packageName: String): String = if (packageName == ShortsTarget.ID) {
+        getString(R.string.shorts_target_label)
+    } else {
+        appLabelOf(packageName)
+    }
+
+    private fun appLabelOf(packageName: String): String = try {
         val app = packageManager.getApplicationInfo(packageName, 0)
         packageManager.getApplicationLabel(app).toString()
     } catch (_: PackageManager.NameNotFoundException) {

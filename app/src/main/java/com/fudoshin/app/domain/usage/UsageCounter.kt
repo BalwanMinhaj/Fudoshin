@@ -17,7 +17,7 @@ class UsageCounter(private val maxStepMs: Long = DEFAULT_MAX_STEP_MS) {
 
     private val totals = HashMap<String, Long>()
     private val pending = HashMap<String, Long>()
-    private var current: String? = null
+    private var current: Set<String> = emptySet()
     private var lastElapsed: Long? = null
 
     /**
@@ -36,13 +36,17 @@ class UsageCounter(private val maxStepMs: Long = DEFAULT_MAX_STEP_MS) {
      * then [foreground] is the app in front from now on (null: nothing to count, e.g. the screen
      * is off or the app isn't tracked).
      */
-    fun advance(elapsed: Long, foreground: String?) {
-        val previous = current
+    fun advance(elapsed: Long, foreground: String?) = advance(elapsed, setOfNotNull(foreground))
+
+    /** As above, counting the time for each of [foreground], e.g. YouTube and its Shorts. */
+    fun advance(elapsed: Long, foreground: Set<String>) {
         val last = lastElapsed
-        if (previous != null && last != null && elapsed > last) {
+        if (last != null && elapsed > last) {
             val step = (elapsed - last).coerceAtMost(maxStepMs)
-            totals[previous] = (totals[previous] ?: 0L) + step
-            pending[previous] = (pending[previous] ?: 0L) + step
+            for (key in current) {
+                totals[key] = (totals[key] ?: 0L) + step
+                pending[key] = (pending[key] ?: 0L) + step
+            }
         }
         current = foreground
         lastElapsed = elapsed

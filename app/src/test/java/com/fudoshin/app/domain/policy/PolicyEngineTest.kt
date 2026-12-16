@@ -11,6 +11,7 @@ import com.fudoshin.app.domain.model.ColdTurkeyMode
 import com.fudoshin.app.domain.model.FilterStatus
 import com.fudoshin.app.domain.model.Rule
 import com.fudoshin.app.domain.model.RuleType
+import com.fudoshin.app.domain.shorts.ShortsTarget
 import com.fudoshin.app.domain.time.Countdown
 import com.fudoshin.app.domain.time.TickStamp
 import org.junit.Assert.assertEquals
@@ -264,5 +265,41 @@ class PolicyEngineTest {
         assertEquals(Decision.Allow, decide(input(filter = FilterStatus.ON, protection = guarded), "chrome", now))
         assertEquals(Decision.Allow, decide(input(filter = FilterStatus.NO_NETWORK, protection = guarded), "chrome", now))
         assertEquals(Decision.Allow, decide(input(filter = FilterStatus.OFF, protection = ProtectionState.NONE), "chrome", now))
+    }
+
+    // --- YouTube Shorts as an item in rules and cold turkeys ---
+
+    private val shorts = ShortsTarget.ID
+
+    @Test
+    fun `a selected cold turkey can block only Shorts`() {
+        val state = input(coldTurkey = coldTurkey(ColdTurkeyMode.SELECTED, shorts))
+        val now = at(MONDAY, 12)
+        assertBlocked(decide(state, shorts, now), exitAllowed = false)
+        assertEquals(Decision.Allow, decide(state, "yt", now))
+    }
+
+    @Test
+    fun `an everything-except cold turkey blocks Shorts unless they're allowed too`() {
+        val now = at(MONDAY, 12)
+        val ytOnly = input(coldTurkey = coldTurkey(ColdTurkeyMode.ALLOWLIST, "yt"))
+        assertEquals(Decision.Allow, decide(ytOnly, "yt", now))
+        assertBlocked(decide(ytOnly, shorts, now), exitAllowed = false)
+
+        val ytAndShorts = input(coldTurkey = coldTurkey(ColdTurkeyMode.ALLOWLIST, "yt", shorts))
+        assertEquals(Decision.Allow, decide(ytAndShorts, shorts, now))
+    }
+
+    @Test
+    fun `a daily limit on Shorts counts only Shorts time and leaves YouTube open`() {
+        val rule = dailyLimit(20, shorts)
+        val now = at(MONDAY, 12)
+        val under = input(rules = listOf(rule), usage = mapOf("yt" to 3 * HOUR, shorts to 10 * MINUTE))
+        assertEquals(Decision.Allow, decide(under, shorts, now))
+
+        val over = input(rules = listOf(rule), usage = mapOf("yt" to 3 * HOUR, shorts to 20 * MINUTE))
+        val reason = assertBlocked(decide(over, shorts, now), exitAllowed = true)
+        assertTrue(reason is BlockReason.DailyLimitReached)
+        assertEquals(Decision.Allow, decide(over, "yt", now))
     }
 }

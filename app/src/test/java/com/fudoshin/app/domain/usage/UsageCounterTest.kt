@@ -64,4 +64,17 @@ class UsageCounterTest {
         counter.advance(5_000, "insta")
         assertTrue(counter.totals().isEmpty())
     }
+
+    @Test
+    fun `time can count for an app and its Shorts at once`() {
+        val counter = UsageCounter()
+        counter.startDay(day, emptyMap())
+        counter.advance(0, setOf("yt"))
+        counter.advance(2_000, setOf("yt", "yt:shorts"))
+        counter.advance(5_000, setOf("yt"))
+        counter.advance(6_000, emptySet())
+
+        assertEquals(mapOf("yt" to 6_000L, "yt:shorts" to 3_000L), counter.totals())
+        assertEquals(mapOf("yt" to 6_000L, "yt:shorts" to 3_000L), counter.takePending())
+    }
 }

@@ -6,6 +6,7 @@ import com.fudoshin.app.domain.model.FilterStatus
 import com.fudoshin.app.domain.model.Rule
 import com.fudoshin.app.domain.model.RuleType
 import com.fudoshin.app.domain.rules.WeeklyMask
+import com.fudoshin.app.domain.shorts.ShortsTarget
 import com.fudoshin.app.domain.time.MILLIS_PER_MINUTE
 import com.fudoshin.app.domain.time.atZone
 import com.fudoshin.app.domain.time.minuteOfWeek
@@ -90,8 +91,12 @@ object PolicyEngine {
     private fun blockedByColdTurkey(coldTurkey: ColdTurkey, pkg: String, system: SystemPackages): Boolean =
         when (coldTurkey.mode) {
             ColdTurkeyMode.SELECTED -> pkg in coldTurkey.packages
-            ColdTurkeyMode.ALLOWLIST ->
+            // Shorts are blocked unless allowed too, so allowing YouTube can leave Shorts out.
+            ColdTurkeyMode.ALLOWLIST -> if (pkg == ShortsTarget.ID) {
+                pkg !in coldTurkey.packages
+            } else {
                 pkg in system.launchable && pkg !in coldTurkey.packages && pkg !in system.allowlistExtras
+            }
         }
 
     /** The time-rule block lasting longest, or null if no rule blocks [pkg] now. */

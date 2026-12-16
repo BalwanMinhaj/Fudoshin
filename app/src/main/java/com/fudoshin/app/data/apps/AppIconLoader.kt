@@ -6,6 +6,7 @@ import android.util.LruCache
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.core.graphics.drawable.toBitmap
+import com.fudoshin.app.domain.shorts.ShortsTarget
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -25,7 +26,8 @@ class AppIconLoader @Inject constructor(
         cached(packageName, sizePx)?.let { return it }
         val bitmap = withContext(Dispatchers.IO) {
             try {
-                context.packageManager.getApplicationIcon(packageName)
+                // YouTube Shorts show YouTube's icon; their name tells them apart.
+                context.packageManager.getApplicationIcon(ShortsTarget.appOf(packageName))
                     .toBitmap(sizePx, sizePx)
                     .asImageBitmap()
             } catch (_: PackageManager.NameNotFoundException) {

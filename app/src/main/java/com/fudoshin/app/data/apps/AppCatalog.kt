@@ -3,9 +3,11 @@ package com.fudoshin.app.data.apps
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
+import com.fudoshin.app.R
 import com.fudoshin.app.data.db.AppInfoDao
 import com.fudoshin.app.data.db.AppInfoEntity
 import com.fudoshin.app.data.repository.RuleRepository
+import com.fudoshin.app.domain.shorts.ShortsTarget
 import com.fudoshin.app.service.SystemPackagesResolver
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
@@ -63,10 +65,17 @@ class AppCatalog @Inject constructor(
                     isSystem = system && !updated,
                 )
             }
+            .let { it + listOfNotNull(shortsEntry(it)) }
             .sortedBy { it.label.lowercase() }
 
         remember(apps)
         apps
+    }
+
+    /** "YouTube Shorts", listed next to YouTube so a rule or cold turkey can take only Shorts. */
+    private fun shortsEntry(apps: List<InstalledApp>): InstalledApp? {
+        if (apps.none { it.packageName == ShortsTarget.APP }) return null
+        return InstalledApp(ShortsTarget.ID, context.getString(R.string.shorts_target_label), isSystem = false)
     }
 
     private suspend fun remember(apps: List<InstalledApp>) {

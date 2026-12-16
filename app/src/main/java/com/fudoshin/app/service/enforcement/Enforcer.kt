@@ -8,6 +8,7 @@ import com.fudoshin.app.data.repository.UsageRepository
 import com.fudoshin.app.data.settings.AppSettings
 import com.fudoshin.app.data.settings.SettingsRepository
 import com.fudoshin.app.domain.model.ColdTurkey
+import com.fudoshin.app.domain.model.ColdTurkeyMode
 import com.fudoshin.app.domain.model.FilterStatus
 import com.fudoshin.app.domain.model.Rule
 import com.fudoshin.app.domain.model.RuleType
@@ -17,6 +18,7 @@ import com.fudoshin.app.domain.policy.PolicyInput
 import com.fudoshin.app.domain.policy.ProtectionState
 import com.fudoshin.app.domain.policy.SystemPackages
 import com.fudoshin.app.domain.rules.RuleEdits.advanced
+import com.fudoshin.app.domain.shorts.ShortsTarget
 import com.fudoshin.app.domain.time.MILLIS_PER_MINUTE
 import com.fudoshin.app.domain.time.TickStamp
 import com.fudoshin.app.domain.time.TrustedClock
@@ -130,11 +132,13 @@ class Enforcer @Inject constructor(
 
     /**
      * Moves the usage count on. [foreground] is the app in front from now on, or null when
-     * nothing should be counted (screen off or locked).
+     * nothing should be counted (screen off or locked). [shortsOnScreen]: YouTube Shorts are
+     * playing, counted as [ShortsTarget.ID] as well.
      */
-    fun onForeground(foreground: String?) {
+    fun onForeground(foreground: String?, shortsOnScreen: Boolean = false) {
         if (!loaded) return
-        val tracked = foreground?.takeIf { pkg -> rules.any { pkg in it.targetPackages } }
+        val shown = setOfNotNull(foreground, ShortsTarget.ID.takeIf { shortsOnScreen })
+        val tracked = shown.filterTo(HashSet()) { pkg -> rules.any { pkg in it.targetPackages } }
         counter.advance(SystemClock.elapsedRealtime(), tracked)
     }
 
@@ -142,6 +146,19 @@ class Enforcer @Inject constructor(
     fun decide(packageName: String): Decision {
         val input = input() ?: return Decision.Allow
         return PolicyEngine.decide(input, packageName, clock.now(), ZoneId.systemDefault())
+    }
+
+    /**
+     * Whether anything needs to know when Shorts are on screen: a rule naming YouTube Shorts,
+     * or a cold turkey that blocks them. YouTube's screen isn't read otherwise.
+     */
+    fun watchesShorts(): Boolean {
+        if (rules.any { it.enabled && ShortsTarget.ID in it.targetPackages }) return true
+        val current = coldTurkey ?: return false
+        return when (current.mode) {
+            ColdTurkeyMode.SELECTED -> ShortsTarget.ID in current.packages
+            ColdTurkeyMode.ALLOWLIST -> ShortsTarget.ID !in current.packages
+        }
     }
 
     /** Which protection is on now (docs/DECISIONS.md D1). */

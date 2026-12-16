@@ -3,6 +3,7 @@
 A free, private Android app that blocks compulsive phone use. Fudoshin makes no network requests, has no accounts, ads or analytics, and doesn't even request the internet permission.
 
 - **Rules:** daily time limits, scheduled blocks, and allowed windows for any apps. Rules can be locked for days so they can only get stricter.
+- **YouTube Shorts:** put YouTube Shorts in a rule or a cold turkey, like an app, to limit or block only Shorts while the rest of YouTube keeps working.
 - **Cold turkey:** block chosen apps (or everything except chosen apps) for 15 minutes to 30 days. It can't be stopped early, only extended.
 - **Adult filter:** CleanBrowsing's free Family filter through Android's Private DNS. Turning it off takes 24 hours.
 - **Tamper protection:** while protection is on, uninstalling, force-stopping and the settings that would switch protection off are guarded.

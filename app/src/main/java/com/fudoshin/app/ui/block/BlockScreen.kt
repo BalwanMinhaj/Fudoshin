@@ -39,6 +39,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.fudoshin.app.R
+import com.fudoshin.app.domain.shorts.ShortsTarget
 import com.fudoshin.app.domain.tamper.TamperKind
 import com.fudoshin.app.ui.components.AppIcon
 import com.fudoshin.app.ui.components.ContentMaxWidth
@@ -107,7 +108,8 @@ fun BlockScreen(
                         .heightIn(min = ButtonDefaults.MediumContainerHeight),
                     contentPadding = ButtonDefaults.contentPaddingFor(ButtonDefaults.MediumContainerHeight),
                 ) {
-                    Text(stringResource(R.string.block_go_home), style = ButtonDefaults.textStyleFor(ButtonDefaults.MediumContainerHeight))
+                    val leave = if (info.packageName == ShortsTarget.ID) R.string.block_back_to_youtube else R.string.block_go_home
+                    Text(stringResource(leave), style = ButtonDefaults.textStyleFor(ButtonDefaults.MediumContainerHeight))
                 }
                 if (info.exitAllowed) exitButton()
                 if (info.kind == BlockKind.ADULT_FILTER_OFF) {
