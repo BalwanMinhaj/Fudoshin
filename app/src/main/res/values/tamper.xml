@@ -32,9 +32,16 @@
         <item>Permit usage access</item>
         <item>Allow usage tracking</item>
     </string-array>
+    <!--
+        The "run in background" dialog. Stock Android asks "Let app always run in background?";
+        Samsung asks "Stop optimizing battery usage?" ("optimising" in UK and Indian English) and
+        says the app "will be able to run in the background".
+    -->
     <string-array name="tamper_grant_battery">
         <item>always run in background</item>
         <item>Stop optimizing battery usage</item>
+        <item>Stop optimising battery usage</item>
+        <item>will be able to run in the background</item>
     </string-array>
     <string-array name="tamper_grant_notifications">
         <item>send you notifications</item>
